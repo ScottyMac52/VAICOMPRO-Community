@@ -108,9 +108,14 @@ set_unitsdata = function(cat, content)
 	if #content == 0 then
 		unitsdata[cat] = unitsdata[cat].."N/A"
 	else
-		for i= 1, #content do
-			if i <= 4 then
-				unitsdata[cat] = unitsdata[cat].."#"..i.."/"..tostring(#content).." "..content[i].."\n"
+       for i= 1, #content do
+		  if i <= 7 then
+             local line = content[i] or ""
+				if line == "" then
+					unitsdata[cat] = unitsdata[cat].."\n"
+				else
+                   unitsdata[cat] = unitsdata[cat]..line.."\n"
+				end
 			end
 		end
 	end
@@ -162,8 +167,8 @@ init_unitsdetails = function(str)
 end
 set_unitsdetails = function(cat, content)
 	unitsdetails[cat] = ""
-	for i= 1, #content do
-		if i<= 4 then
+   for i= 1, #content do
+	   if i<= 7 then
 			unitsdetails[cat] = content[i]
 			messagelog[cat] = mergelog(messagelog[cat],content[i])	
 		end
@@ -228,5 +233,3 @@ get_page_active = function()
 		end
 	end
 end
-
-

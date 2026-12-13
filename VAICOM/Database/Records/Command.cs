@@ -1,12 +1,11 @@
-﻿using VAICOM.Servers;
+﻿using System;
+using VAICOM.Servers;
 using VAICOM.Static;
 
 namespace VAICOM
 {
-
     namespace Database
     {
-
         public class Command
         {
             public int uniqueid;
@@ -34,7 +33,7 @@ namespace VAICOM
             public bool value;
             public bool close;
             public double volume;
-            public int parameters;
+            public object parameters;
             public bool readback;
             public Server.Vector point;
 
@@ -45,10 +44,6 @@ namespace VAICOM
             public double direction;
 
             public bool blockedforFC;
-            public bool blockedforFCnonPro;
-            public bool blockedforFree;
-            public bool requiresJester;
-            public bool requiresrealatc;
 
             public string servername;
             public string menuitemname;
@@ -61,11 +56,27 @@ namespace VAICOM
                 dcsid = "";
             }
 
+            public string name => displayname; // Add name property to return the display name of the command
+
+            public bool isWSO()
+            {
+                // Ensure the active module is "F-4E-45MC" and the command falls within the WSO range
+                return State.IsF4E && (category == CommandCategories.WSO || (uniqueid >= 24000 && uniqueid <= 24999));
+            }
+
             public bool RequiresFlightNumInsert()
             {
                 bool value = false;
                 if (this.RecipientClass().Equals(Recipientclasses.Flight)) { value = true; }
                 return value;
+            }
+
+            public bool RequiresWSOCommandRecipient()
+            {
+                return dcsid.Equals("wMsgWSO_Navigation_Divert_LatLong")
+                    || dcsid.Equals("wMsgWSO_Navigation_TACAN_TuneAsset")
+                    || dcsid.Equals("wMsgWSO_Radio_TuneATC")
+                    || dcsid.Equals("wMsgWSO_Fuel_RefuelAtAirfield");
             }
 
             public bool isReply()
@@ -74,7 +85,6 @@ namespace VAICOM
                 if ((this.uniqueid >= Commands.Table["wMsgReplyNull"].uniqueid) & (this.uniqueid <= Commands.Table["wMsgReplyMaximum"].uniqueid)) { value = true; }
                 return value;
             }
-
 
             public bool isState()
             {
@@ -120,7 +130,6 @@ namespace VAICOM
                 if ((this.uniqueid >= Commands.Table["groundtarget"].uniqueid) & (this.uniqueid <= Commands.Table["ship"].uniqueid)) { value = true; }
                 return value;
             }
-
 
             public bool isInputcommand()
             {
@@ -175,11 +184,14 @@ namespace VAICOM
                 if ((this.uniqueid >= Commands.Table["wMsgRIOCmndsNull"].uniqueid) & (this.uniqueid <= Commands.Table["wMsgRIOCmndsMaximum"].uniqueid)) { value = Recipientclasses.RIO; }
                 if ((this.uniqueid >= Commands.Table["wMsgAIPilotCmndsNull"].uniqueid) & (this.uniqueid <= Commands.Table["wMsgAIPilotCmndsMaximum"].uniqueid)) { value = Recipientclasses.AI_pilot; }
 
+                // George AI extension
+                if ((this.uniqueid >= Commands.Table["wMsgGeorgeCmndsNull"].uniqueid) & (this.uniqueid <= Commands.Table["wMsgGeorgeCmndsMaximum"].uniqueid)) { value = Recipientclasses.GeorgeCPG; }
+
+                // WSO extension
+                if ((this.uniqueid >= Commands.Table["wMsgWSOCmndsNull"].uniqueid) & (this.uniqueid <= Commands.Table["wMsgWSOCmndsMaximum"].uniqueid)) { value = Recipientclasses.WSO; }
+
                 // Kneeboard
                 if ((this.uniqueid >= Commands.Table["wMsgKneeboardCmndsNull"].uniqueid) & (this.uniqueid <= Commands.Table["wMsgKneeboardCmndsMaximum"].uniqueid)) { value = Recipientclasses.Kneeboard; }
-
-                // Moose
-                if ((this.uniqueid >= Commands.Table["wMsgLeaderToMooseCmndsNull"].uniqueid) & (this.uniqueid <= Commands.Table["wMsgLeaderToMooseCmndsMaximum"].uniqueid)) { value = Recipientclasses.Moose; } //Leader??
 
                 return value;
             }
@@ -192,6 +204,8 @@ namespace VAICOM
                 if ((this.uniqueid >= Commands.Table["iCommandNull"].uniqueid) & (this.uniqueid < Commands.Table["iCommandMaximum"].uniqueid)) { value = Messagetypes.DeviceControl; }
                 if ((this.uniqueid >= Commands.Table["wMsgNull"].uniqueid) & (this.uniqueid < Commands.Table["wMsgMaximum"].uniqueid)) { value = Messagetypes.CommsMessage; }
                 if ((this.uniqueid == Commands.Table["select"].uniqueid)) { value = Messagetypes.CommsMessage; }
+                // Imported F10 aux menu commands fallback if Aux menu commands are not defined in the database
+                if ((this.uniqueid >= Commands.Table["wMsgLeaderToAuxNull"].uniqueid) & (this.uniqueid <= Commands.Table["wMsgLeaderToAuxMaximum"].uniqueid)) { value = Messagetypes.CommsMessage; }
 
                 return value;
             }
@@ -204,10 +218,32 @@ namespace VAICOM
                 return value;
             }
 
+            public bool isGeorge()
+            {
+                bool value = false;
+                if ((this.uniqueid >= Commands.Table["wMsgGeorgeCmndsNull"].uniqueid) & (this.uniqueid <= Commands.Table["wMsgGeorgeCmndsMaximum"].uniqueid)) { value = true; }
+                return value;
+            }
+
+            public bool isGeorgeCPG()
+            {
+                return category == CommandCategories.AH64D_George_CPG || category == CommandCategories.AH64D_George_roe
+                    || category == CommandCategories.AH64D_George_CPG_startup || category == CommandCategories.AH64D_George_CPG_search
+                    || category == CommandCategories.AH64D_George_CPG_sensors || category == CommandCategories.AH64D_George_CPG_targets
+                    || category == CommandCategories.AH64D_George_CPG_weapons;
+            }
+
+            public bool isGeorgePilot()
+            {
+                return category == CommandCategories.AH64D_George_PLT || category == CommandCategories.AH64D_George_PLT_ground || category == CommandCategories.AH64D_George_PLT_hover
+                    || category == CommandCategories.AH64D_George_PLT_flight || category == CommandCategories.AH64D_George_PLT_combat || category == CommandCategories.AH64D_George_PLT_defensive
+                    || category == CommandCategories.AH64D_George_roe;
+            }
+
             public bool isVoid()
             {
 
-                return (this.isSpecial() & !this.isOptions() & !this.isSelect() & !this.isMenu() & !this.isState() & !this.isRIO());
+                return (this.isSpecial() & !this.isOptions() & !this.isSelect() & !this.isMenu() & !this.isState() & !this.isRIO() & !this.isWSO() & !this.isGeorge());
 
             }
 
@@ -260,14 +296,38 @@ namespace VAICOM
             RIO,
             RIO_menu,
             RIO_radar,
+            RIO_lantirn,
             RIO_weapons,
             RIO_radio,
+            RIO_dlink,
             RIO_utility,
             RIO_defensive,
             RIO_misc,
             AI_pilot,
+            AH64D_George,
+            AH64D_George_roe,
+            AH64D_George_CPG,
+            AH64D_George_CPG_startup,
+            AH64D_George_CPG_search,
+            AH64D_George_CPG_sensors,
+            AH64D_George_CPG_targets,
+            AH64D_George_CPG_weapons,
+            AH64D_George_PLT,
+            AH64D_George_PLT_ground,
+            AH64D_George_PLT_hover,
+            AH64D_George_PLT_flight,
+            AH64D_George_PLT_combat,
+            AH64D_George_PLT_defensive,
             kneeboard,
-            Moose,
+            WSO,
+            WSO_navigation,
+            WSO_radar,
+            WSO_radio,
+            WSO_weapons,
+            WSO_defensive,
+            WSO_crew,
+            WSO_groundcrew,
+            WSO_misc,
         }
 
     }

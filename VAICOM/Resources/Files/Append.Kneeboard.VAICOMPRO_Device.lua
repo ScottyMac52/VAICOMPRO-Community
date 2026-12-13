@@ -347,17 +347,21 @@ local update_messagelog = function(receivedmsg)
 					set_page_active(cat)
 				end
 				if receivedmsg.logdata.content then		
-					local append = receivedmsg.logdata.content:gsub(logkeywords[cat], ""):gsub(logcategories[cat], "")
-					append = string.sub(append,2)
-					local timestamp = stringstartswith(append,"*")
-					if timestamp then
+					if cat == "NOTES" and receivedmsg.logdata.content == "" then
+						messagelog[cat] = ""
+					else
+						local append = receivedmsg.logdata.content:gsub(logkeywords[cat], ""):gsub(logcategories[cat], "")
 						append = string.sub(append,2)
-					end
-					if append ~= "" then
-						if cat == "NOTES" then 
-							messagelog[cat] = mergelog("",receivedmsg.logdata.content:gsub(logkeywords[cat], ""))	
-						else
-							messagelog[cat] = mergelog(messagelog[cat],inserttime(timestamp)..append)	
+						local timestamp = stringstartswith(append,"*")
+						if timestamp then
+							append = string.sub(append,2)
+						end
+						if append ~= "" then
+							if cat == "NOTES" then 
+								messagelog[cat] = mergelog("",receivedmsg.logdata.content:gsub(logkeywords[cat], ""))	
+							else
+								messagelog[cat] = mergelog(messagelog[cat],inserttime(timestamp)..append)	
+							end
 						end
 					end
 				end
@@ -401,18 +405,26 @@ function update_contents()
 	end
 end
 
+local last_update_time = 0
+
 function update()
-	dev_timer = dev_timer + update_time_step
-	local datareadout = receiver and receiver:receive()
-	receiveddata = datareadout or false
-	if receiveddata then
-		receivedmsg = DecodeMessage(receiveddata)
-		process_message(receivedmsg or "")
-		update_contents()
-	end
-	update_Layers()
-	update_Header_TopMid()
-	update_Header_TopRight()	
+    dev_timer = dev_timer + update_time_step
+    local datareadout = receiver and receiver:receive()
+    receiveddata = datareadout or false
+    if receiveddata then
+        receivedmsg = DecodeMessage(receiveddata)
+        process_message(receivedmsg or "")
+    end
+
+    -- Add a 1-second delay before calling update_contents
+    if dev_timer - last_update_time >= 1 then
+        update_contents()
+        last_update_time = dev_timer
+    end
+
+    update_Layers()
+    update_Header_TopMid()
+    update_Header_TopRight()
 end
 
 function DecodeMessage(rawdata)
@@ -432,6 +444,3 @@ function DecodeMessage(rawdata)
 	end
 	return msg
 end		
-
-
-

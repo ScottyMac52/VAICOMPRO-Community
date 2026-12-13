@@ -1,4 +1,5 @@
 ﻿using System.Windows.Forms;
+using VAICOM.Extensions.AICPG;
 using VAICOM.Extensions.Kneeboard;
 using VAICOM.Products;
 using VAICOM.PushToTalk;
@@ -21,15 +22,15 @@ namespace VAICOM
 
             public static void EndMission()
             {
-
-
                 State.beaconlocked = false;
                 State.dcsrunning = false;
+                State.moduleConnected = false;
                 State.AIRIOactive = false;
                 State.currentmodule = DCSmodules.LookupTable["----"];
                 State.currentstate = new ServerState();
                 State.currentstate.dcsversion = "";
                 State.currentstate.easycomms = State.previousstate.easycomms;
+                State.ResetTXLinkRuntimeState();
                 PTT.PTT_ResetConfig();
                 PTT.PTT_TXAssignmentDefault();
                 PTT.PTT_ApplyNewConfig();
@@ -40,11 +41,11 @@ namespace VAICOM
                 //Server.fetchingunits = false;
                 Extensions.RIO.helper.showingjestermenu = false;
 
-
                 EndMissionUpdateGUI();
 
                 State.KneeboardState = new KneeboardState();
 
+                AH64GeorgeState.InitializeState();
             }
 
             public static void EndMissionUpdateGUI()

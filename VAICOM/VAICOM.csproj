@@ -7,12 +7,7 @@
     <Description>Interactive Voice Control for DCS World</Description>
     <AssemblyVersion>0.0.0.0</AssemblyVersion>
     <FileVersion>0.0.0.0</FileVersion>
-    <PreBuildEvent>TASKKILL /FI "STATUS eq RUNNING" /F /IM VoiceAttack.exe
-TASKKILL /FI "STATUS eq RUNNING" /F /IM XDesProc.exe</PreBuildEvent>
-    <PreBuildEvent>TASKKILL /FI "STATUS eq RUNNING" /F /IM VoiceAttack.exe
-TASKKILL /FI "STATUS eq RUNNING" /F /IM XDesProc.exe</PreBuildEvent>
-    <PreBuildEvent>TASKKILL /FI "STATUS eq RUNNING" /F /IM VoiceAttack.exe
-TASKKILL /FI "STATUS eq RUNNING" /F /IM XDesProc.exe</PreBuildEvent>
+    <PreBuildEvent>TASKKILL /F /IM VoiceAttack.exe &gt;NUL 2&gt;&amp;1 &amp; TASKKILL /F /IM XDesProc.exe &gt;NUL 2&gt;&amp;1 &amp; EXIT /B 0</PreBuildEvent>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugType>full</DebugType>
@@ -40,11 +35,13 @@ TASKKILL /FI "STATUS eq RUNNING" /F /IM XDesProc.exe</PreBuildEvent>
     <DebugType>pdbonly</DebugType>
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
-  <PropertyGroup>
-    <PreBuildEvent>TASKKILL /FI "STATUS eq RUNNING" /F /IM VoiceAttack.exe
-TASKKILL /FI "STATUS eq RUNNING" /F /IM XDesProc.exe</PreBuildEvent>
-  </PropertyGroup>
   <PropertyGroup />
+  <PropertyGroup />
+  <ItemGroup>
+    <Compile Remove="Resources\AH-64D Temp\**" />
+    <EmbeddedResource Remove="Resources\AH-64D Temp\**" />
+    <None Remove="Resources\AH-64D Temp\**" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Costura.Fody" Version="5.7.0">
       <PrivateAssets>all</PrivateAssets>
@@ -95,7 +92,10 @@ TASKKILL /FI "STATUS eq RUNNING" /F /IM XDesProc.exe</PreBuildEvent>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ChatterThemepack\ThemePack.csproj" />
+    <ProjectReference Include="..\CPG\CPG.csproj" />
     <ProjectReference Include="..\RIO\RIO.csproj" />
+    <ProjectReference Include="..\VAICOM.Shared\VAICOM.Shared.csproj" />
+    <ProjectReference Include="..\WSO\WSO.csproj" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Update="Properties\Resources.resx">
@@ -142,6 +142,7 @@ TASKKILL /FI "STATUS eq RUNNING" /F /IM XDesProc.exe</PreBuildEvent>
     <EmbeddedResource Include="Resources\Audio\UI\Stereo 44kHz 16bit -26dB\UI Squelch_LT.wav" />
     <EmbeddedResource Include="Resources\Audio\UI\Stereo 44kHz 16bit -26dB\UI Switch Soft.wav" />
     <EmbeddedResource Include="Resources\Files\EULA.txt" />
+    <EmbeddedResource Include="Resources\Files\LegacyExportmatch.lua" />
     <EmbeddedResource Include="Resources\Files\NoLoadContext" />
     <EmbeddedResource Include="Resources\Files\Updater_Chatter.txt" />
     <EmbeddedResource Include="Resources\Files\Updater_Plugin.txt" />
@@ -169,6 +170,7 @@ TASKKILL /FI "STATUS eq RUNNING" /F /IM XDesProc.exe</PreBuildEvent>
     <Resource Include="Resources\Images\hazard-sign-images-general_warning.png" />
     <Resource Include="Resources\Images\icon-refresh-128.png" />
     <Resource Include="Resources\Images\MainMenulogo.png" />
+    <Resource Include="Resources\Images\Navigraph_Logo_tx.png" />
     <Resource Include="Resources\Images\microphone.png" />
     <Resource Include="Resources\Images\microphone_trainingmode.png" />
     <Resource Include="Resources\Images\Panelbg.png" />
@@ -202,7 +204,13 @@ TASKKILL /FI "STATUS eq RUNNING" /F /IM XDesProc.exe</PreBuildEvent>
     <Resource Include="Resources\Images\YouTubePlay.png" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="..\..\..\..\OneDrive\Desktop\VAICOM F-14 Update.vap" Link="Resources\Files\VAICOM F-14 Update.vap" />
     <None Include="Fonts\MS33558.ttf" />
+    <EmbeddedResource Include="Helpers\StoreClsidLookup.json">
+      <LogicalName>VAICOM.Helpers.StoreClsidLookup.json</LogicalName>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <None Include="Helpers\StoreClsidLookup.README.txt" />
     <EmbeddedResource Include="Resources\Files\base-menu-window" />
     <EmbeddedResource Include="Resources\Files\Debug_chunk.lua" />
     <EmbeddedResource Include="Resources\Files\entry.lua" />
@@ -217,7 +225,6 @@ TASKKILL /FI "STATUS eq RUNNING" /F /IM XDesProc.exe</PreBuildEvent>
     <EmbeddedResource Include="Resources\Files\options.dlg" />
     <EmbeddedResource Include="Resources\Files\optionsData.lua" />
     <EmbeddedResource Include="Resources\Files\optionsDb.lua" />
-    <EmbeddedResource Include="Resources\Files\VAICOM PRO for DCS World.vap" />
     <EmbeddedResource Include="Resources\Fonts\FRADM.TTF" />
     <EmbeddedResource Include="Resources\Fonts\FRADMCN.TTF" />
     <EmbeddedResource Include="Resources\Fonts\FRADMIT.TTF" />
@@ -236,7 +243,6 @@ TASKKILL /FI "STATUS eq RUNNING" /F /IM XDesProc.exe</PreBuildEvent>
     <None Include="Resources\Files\Append.Core.TabSheetBar.lua" />
     <None Include="Resources\Files\Append.Core.VAICOMPRO.export.lua" />
     <None Include="Resources\Files\Append.F14.JesterAI_Page.lua" />
-    <None Include="Resources\Files\Append.F14.JesterInit.lua" />
     <None Include="Resources\Files\Append.Kneeboard.1.lua" />
     <None Include="Resources\Files\Append.Kneeboard.command_defs.lua" />
     <None Include="Resources\Files\Append.Kneeboard.declare_VAICOMPRO_device.lua" />
@@ -255,7 +261,8 @@ TASKKILL /FI "STATUS eq RUNNING" /F /IM XDesProc.exe</PreBuildEvent>
     <None Include="Resources\Files\Orig.Core.TabSheetBar.lua" />
     <None Include="Resources\Files\Orig.Core.VAICOMPRO.export.lua" />
     <None Include="Resources\Files\Orig.F14.JesterAI_Page.lua" />
-    <None Include="Resources\Files\Orig.F14.JesterInit.lua" />
+    <None Include="Resources\Files\Orig.F4E.Jester.Renderer.js" />
+    <None Include="Resources\Files\Orig.F4E.Jester.Dialog.Interface.js" />
     <None Include="Resources\Files\Orig.ReplaceString.F14.JesterAI_Page.lua" />
     <None Include="Resources\Files\Tabs_ALL_png" />
     <None Include="Resources\Files\Tabs_AOCS_png" />
@@ -337,10 +344,29 @@ TASKKILL /FI "STATUS eq RUNNING" /F /IM XDesProc.exe</PreBuildEvent>
     <None Include="FodyWeavers.xml" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="Extensions\Kneeboard\OKB\docs\OKBHelpDoc.html">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>Extensions\Kneeboard\OKB\docs\OKBHelpDoc.html</TargetPath>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Extensions\Kneeboard\OKB\docs\OKBHelpDoc.html" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Extensions\Kneeboard\HelpImages\**\*.*">
+      <LogicalName>OKBHelpImages/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
     <Compile Remove="App.xaml.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Remove="FileManager\LuaFiles.cs~RF30cd3c9d.TMP" />
     <None Remove="Resources\Files\NoLoadContext" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="Extensions\Kneeboard\CredentialsDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </None>
   </ItemGroup>
 </Project>

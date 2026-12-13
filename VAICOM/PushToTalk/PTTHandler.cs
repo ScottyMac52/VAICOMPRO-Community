@@ -17,6 +17,9 @@ namespace VAICOM
 
             public static bool TXLinkApply;
             public static bool TXLinkToggle;
+            private static readonly object ListenStateLock = new object();
+            private static bool? LastVAICOMSessionsEnabled;
+            private static bool? LastChatterSessionEnabled;
 
             public static bool IsPTTModeSingle()
             {
@@ -28,37 +31,55 @@ namespace VAICOM
                 return !IsPTTModeSingle();
             }
 
+            public static bool IsPTTUseSingleRadioSelection()
+            {
+                return State.currentmodule != null && State.currentmodule.UseSingleRadioSelection && !String.IsNullOrEmpty(State.currentstate.selectedradio);
+            }
+
 
             public static void PTT_Handler(dynamic vaProxy, TXNode PTTkey, bool keypress, bool longpress)
             {
-                State.currentTXnode = PTTkey;
-                State.Proxy = vaProxy;
-                State.valistening = vaProxy.State.GetListeningEnabled();
-
-                TXLinkApply = State.PRO && State.activeconfig.MP_UseTXLink && !(State.activeconfig.MP_TXLink_MPOnly && !State.currentstate.multiplayer);
-                Log.Write("TXLinkApply = " + TXLinkApply, Colors.Inline);
-
-                bool applylong = !TXLinkApply || longpress;
-                Log.Write("apply long press = " + applylong, Colors.Inline);
-
-                if (!PTT_Detect_Blocked(PTTkey, keypress))
+                lock (ListenStateLock)
                 {
-                    if (PTTkey.enabled)
+                    State.currentTXnode = PTTkey;
+                    State.Proxy = vaProxy;
+                    State.valistening = vaProxy.State.GetListeningEnabled();
+
+                    TXLinkApply = State.activeconfig.MP_UseTXLink && !(State.activeconfig.MP_TXLink_MPOnly && !State.currentstate.multiplayer);
+                    Log.Write("TXLinkApply = " + TXLinkApply, Colors.Inline);
+
+                    if (!TXLinkApply)
                     {
-                        PTT_Handle_TX_Enabled(PTTkey, keypress, applylong);
+                        State.ResetTXLinkRuntimeState();
+                    }
+                    else if (keypress)
+                    {
+                        State.TXLinkExplicitSuspendRequested = false;
+                        State.TXLinkExplicitMenuCloseRequested = false;
+                    }
+
+                    bool applylong = !TXLinkApply || longpress;
+                    Log.Write("apply long press = " + applylong, Colors.Inline);
+
+                    if (!PTT_Detect_Blocked(PTTkey, keypress))
+                    {
+                        if (PTTkey.enabled)
+                        {
+                            PTT_Handle_TX_Enabled(PTTkey, keypress, applylong);
+                        }
+                        else
+                        {
+                            PTT_Handle_TX_Disabled(PTTkey, keypress);
+                        }
                     }
                     else
                     {
-                        PTT_Handle_TX_Disabled(PTTkey, keypress);
+                        return;
                     }
-                }
-                else
-                {
-                    return;
-                }
 
-                State.MessageReset();
-                State.processlocked = false; // accept new voice phrases for processing
+                    State.MessageReset();
+                    State.processlocked = false; // accept new voice phrases for processing
+                }
             }
 
             public static bool PTT_Detect_Blocked(TXNode PTTkey, bool keypress)
@@ -70,15 +91,6 @@ namespace VAICOM
                     {
                         string message = "Keyword Training Mode active: PTT is disabled.";
                         Log.Write(message, Colors.Warning);
-                        return true;
-                    }
-
-                    if (State.blockedmodule)
-                    {
-                        string message = "DCS module " + State.currentmodule.Name + " is available with PRO license only.";
-                        Log.Write(message, Colors.Warning);
-                        State.MessageReset();
-                        DcsClient.SendUpdateRequest();
                         return true;
                     }
 
@@ -95,7 +107,14 @@ namespace VAICOM
             {
 
                 bool _isVOIP = TXLinkApply && longpress;
-                TXLinkToggle = !_isVOIP ? !TXLinkToggle : false;
+                if (!_isVOIP)
+                {
+                    TXLinkToggle = !TXLinkToggle;
+                }
+                else
+                {
+                    TXLinkToggle = false;
+                }
                 bool press = !_isVOIP ? TXLinkToggle : keypress;
 
                 Log.Write("press = " + press, Colors.Inline);
@@ -135,7 +154,8 @@ namespace VAICOM
                         TimeSpan elapsed = State.Stopwatch.Elapsed;
                         Log.Write("PTT release: Elapsed = " + elapsed.Seconds + "." + elapsed.Milliseconds + "s", Colors.Inline);
 
-                        if (State.activeconfig.MP_VoIPUseSwitch && State.activeconfig.MP_DelayTransmit && DcsClient.Message.havedelayedmessage)
+                        if (((State.activeconfig.MP_VoIPUseSwitch || State.activeconfig.MP_VoIPParallel) && State.activeconfig.MP_DelayTransmit && DcsClient.Message.havedelayedmessage)
+                            || ((State.activeconfig.MP_VoIPUseSwitch || State.activeconfig.MP_VoIPParallel) && DcsClient.Message.havedelayedmessage))
                         {
                             DcsClient.Message.sendmessage();
                             DcsClient.Message.havedelayedmessage = false;
@@ -240,6 +260,13 @@ namespace VAICOM
 
                 if (keypress)
                 {
+                    State.TXLinkExplicitSuspendRequested = false;
+
+                    if (State.currentTXnode != null && State.currentTXnode.Equals(TXNodes.TX5))
+                    {
+                        State.IntercomHotMicLatched = State.IsCrewHotMicActiveOnIntercomTX();
+                    }
+
                     if (isVOIP)
                     {
                         Log.Write("PTT: PRESS - VOIP.", Colors.Inline);
@@ -271,11 +298,18 @@ namespace VAICOM
                 else //release
                 {
                     Log.Write("PTT: RELEASE.", Colors.Inline);
-                    PTT.PTT_Manage_Listen_VA(State.activeconfig.ReleaseHot || (State.AIRIOactive && State.activeconfig.ICShotmic));
-                    PTT.PTT_Manage_Listen_VAICOM(!State.activeconfig.ReleaseHot);
+                    bool isIntercomTXNode = State.currentTXnode != null && State.currentTXnode.Equals(TXNodes.TX5);
+                    bool crewHotMicOnIntercom = State.IsCrewHotMicActive();
+                    PTT.PTT_Manage_Listen_VA(State.activeconfig.ReleaseHot || crewHotMicOnIntercom);
+                    PTT.PTT_Manage_Listen_VAICOM(!State.activeconfig.ReleaseHot || crewHotMicOnIntercom);
                     PTT.PTT_Manage_Listen_VC(State.activeconfig.MP_VCHotMic);
                     PTT.PTT_Manage_Listen_SRS(true);
                     State.elapsedsincelastpttrelease = 0;
+
+                    if (!isIntercomTXNode || !State.IsCrewHotMicActiveOnIntercomTX())
+                    {
+                        State.IntercomHotMicLatched = false;
+                    }
                 }
 
             }
@@ -325,36 +359,49 @@ namespace VAICOM
 
             public static void PTT_Manage_Listen_VA(bool on)
             {
-
-                new Thread(() =>
+                lock (ListenStateLock)
                 {
-                    Thread.CurrentThread.IsBackground = true;
-                    if (!State.Proxy.State.GetListeningEnabled().Equals(on))
+                    try
                     {
-                        State.Proxy.State.SetListeningEnabled(on);
+                        if (!State.Proxy.State.GetListeningEnabled().Equals(on))
+                        {
+                            State.Proxy.State.SetListeningEnabled(on);
+                        }
+                        State.valistening = on;
                     }
-                    State.valistening = on;
-
-                }).Start();
+                    catch
+                    {
+                    }
+                }
 
             }
 
             public static void PTT_Manage_Listen_VAICOM(bool on)
             {
-
-                new Thread(() =>
+                lock (ListenStateLock)
                 {
-                    Thread.CurrentThread.IsBackground = true;
-
-                    State.Proxy.Command.SetSessionEnabledByCategory("Keyword Collections", on);
-                    State.Proxy.Command.SetSessionEnabledByCategory("Extension packs", on);
-
-                    if (State.Proxy.GetProfileName().ToLower().Contains(State.defProfileName.ToLower()))
+                    try
                     {
-                        State.Proxy.Command.SetSessionEnabled("Chatter", true);
-                    }
+                        if (!LastVAICOMSessionsEnabled.HasValue || LastVAICOMSessionsEnabled.Value != on)
+                        {
+                            State.Proxy.Command.SetSessionEnabledByCategory("Keyword Collections", on);
+                            State.Proxy.Command.SetSessionEnabledByCategory("Extension packs", on);
+                            LastVAICOMSessionsEnabled = on;
+                        }
 
-                }).Start();
+                        if (State.Proxy.GetProfileName().ToLower().Contains(State.defProfileName.ToLower()))
+                        {
+                            if (!LastChatterSessionEnabled.HasValue || !LastChatterSessionEnabled.Value)
+                            {
+                                State.Proxy.Command.SetSessionEnabled("Chatter", true);
+                                LastChatterSessionEnabled = true;
+                            }
+                        }
+                    }
+                    catch
+                    {
+                    }
+                }
 
             }
 
@@ -420,25 +467,60 @@ namespace VAICOM
             {
                 try
                 {
+                    bool txLinkActive = State.activeconfig.MP_UseTXLink
+                        && !(State.activeconfig.MP_TXLink_MPOnly && !State.currentstate.multiplayer);
+
                     if (keypress)
                     {
-                        State.showingoptions = false;
+                        if (!txLinkActive)
+                        {
+                            State.showingoptions = false;
+                        }
                     }
                     else
                     {
-                        if (State.showingoptions)
+                        if (State.showingoptions && !txLinkActive)
                         {
 
                             DcsClient.SendCmdSequence(DcsClient.iCommandsequences.closemenu, false);
                             State.showingoptions = false;
                         }
 
-                        if (Extensions.RIO.helper.showingjestermenu)
+                        if (Extensions.RIO.helper.showingjestermenu && !txLinkActive)
                         {
                             Extensions.RIO.helper.ShowWheel(false);
                             Extensions.RIO.helper.showingjestermenu = false;
                         }
 
+                    }
+                }
+                catch
+                {
+                }
+            }
+
+            public static void PTT_ForceSuspendListeningAfterCommand()
+            {
+                try
+                {
+                    State.TXLinkExplicitSuspendRequested = true;
+
+                    if (State.currentTXnode != null && State.currentTXnode.radios[0].on)
+                    {
+                        UI.Playsound.Pttnoise(false);
+                        PTT_Manage_AOCS_Speech(false);
+                        PTT_Manage_ShowOptions(false);
+                    }
+
+                    PTT_Manage_Listen_States_OnPressRelease(false, false);
+
+                    State.transmitting = false;
+                    TXLinkToggle = false;
+
+                    if (State.currentTXnode != null)
+                    {
+                        State.currentTXnode.relay = false;
+                        PTT_GUI_Update(State.currentTXnode, false);
                     }
                 }
                 catch

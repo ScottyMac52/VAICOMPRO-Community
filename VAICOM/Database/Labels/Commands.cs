@@ -199,6 +199,7 @@ namespace VAICOM
                 { "requestrearming",    "Request Rearming"      },
                 { "applyair",           "Apply Air"             },
                 { "requestrepair",      "Request Repair"        },
+                { "opendtcmanager",     "Open DTC Manager"      },
                 { "stowboardingladder", "Stow Boarding Ladder"  },
                 { "runinertialstarter", "Run Inertial Starter"  },
                 { "requesthmd",         "Request HMD"           },
@@ -271,6 +272,7 @@ namespace VAICOM
                 { "options",            "Show Options"          },
                 { "state",              "Check Unit"            },
                 { "readbriefing",       "Read Mission Briefing" },
+                { "loadout",            "loadout"               },
 
                 { "wMsgKneeboardDictateStart", "Dictation Start"     },
                 { "wMsgKneeboardDictateStop", "Dictation Stop"       },
@@ -278,13 +280,19 @@ namespace VAICOM
                 { "wMsgKneeboardClearNotes", "Dictation Clear Notes" },
                 { "wMsgKneeboardShowNotes", "Flip to Notes tab"      },
                 { "wMsgKneeboardShowLog", "Flip to LOG/ATO tab"      },
+                { "wMsgKneeboardNextTab", "Next kneeboard tab"       },
+                { "wMsgKneeboardPreviousTab", "Previous kneeboard tab" },
                 { "wMsgShowKneeboardTab", "Show kneeboard tab"       },
+            //};
 
-                // Moose Airboss
-                //{ "Radio Check Marshal", "Radio Check Marshal" },
-                //{ "Radio Check LSO",     "Radio Check LSO"     },
-                //{ "Request Commence",    "Request Commence"    },
-                //{ "Emergency Landing",   "Emergency Landing"   },
+            //public static Dictionary<string, string> cockpitcontrol = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            //{
+
+                // Direct Cockpit Commnads
+                { "gearup",           "gearup"             },
+                { "geardown",         "geardown"           },
+                //{ "loadout",          "loadout"           },
+                //{ "Emergency Landing",   "Emergency Landing"       },
 
                 // AI_ATC
                 //{ "Request Engine Start",    "AI_ATC Request Engine Start"      },

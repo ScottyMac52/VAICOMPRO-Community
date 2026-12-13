@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using VAICOM.Database;
 using VAICOM.Static;
 
@@ -13,7 +14,7 @@ namespace VAICOM
             public static partial class Message
             {
 
-                // scans for keywords from category database in current sentence
+                // Scans for keywords from category database in current sentence.
                 public static bool scanfor(string category)
                 {
                     if (!State.have[category])
@@ -22,9 +23,20 @@ namespace VAICOM
                         bool haveresult = false;
 
                         // if not have something already do raw search for this category
-
                         string cat = category.ToLower();
                         string searchinput = State.currentfullsentence.ToLower();
+
+                        if (category.Equals("command") || category.Equals("recipient"))
+                        {
+                            if (Regex.IsMatch(searchinput, @"^\s*gunner\b", RegexOptions.IgnoreCase))
+                            {
+                                searchinput = Regex.Replace(searchinput, @"^\s*gunner[\s,]*", "george ", RegexOptions.IgnoreCase);
+                            }
+                            else if (Regex.IsMatch(searchinput, @"^\s*steve\b", RegexOptions.IgnoreCase))
+                            {
+                                searchinput = Regex.Replace(searchinput, @"^\s*steve[\s,]*", "george ", RegexOptions.IgnoreCase);
+                            }
+                        }
 
                         //Log.Write("scanning "+ cat +" search input = " + searchinput, colors.Text);
 
@@ -56,7 +68,11 @@ namespace VAICOM
 
                         foreach (KeyValuePair<string, string> set in localresults)
                         {
-                            if (set.Key.ToLower().Equals("two")) // added bias for Two in calls
+                            // Add bias for WSO, George, and Two recipients in calls, ensuring that "two" is at the start of the sentence.
+                            if (category.Equals("recipient")
+                                && (set.Value.Equals("WSO")
+                                   || set.Value.Equals("george")
+                                   || (set.Key.ToLower().Equals("two") && searchinput.StartsWith(set.Key.ToLower()))))
                             {
                                 usedalias = set.Key;
                                 finalresult = set.Value;
@@ -71,9 +87,20 @@ namespace VAICOM
                                     longest = set.Key.Length;
                                 }
                             }
-                        }
 
-                        //
+                            // Skip the WSO recipient, this category is for the case where we are
+                            // issuing a command that requires a WSO command recipient, but the
+                            // WSO alias is also present in the sentence.
+                            if (category.Equals("wsocmdrecipient"))
+                            {
+                                if (!set.Value.Equals("WSO") && set.Key.Length > longest)
+                                {
+                                    usedalias = set.Key;
+                                    finalresult = set.Value;
+                                    longest = set.Key.Length;
+                                }
+                            }
+                        }
 
                         // evaluate final result in this category, exit false if moot:
 
@@ -108,29 +135,29 @@ namespace VAICOM
 
                             if (category.Equals("recipient"))
                             {
-
                                 if (callsignmatch)
                                 {
                                     return false;
                                 }
                                 else
                                 {
-
-                                    Log.Write("Have result, identified as " + category + ": " + usedalias, Colors.Text);
+                                    Log.Write("Have result, identified as " + category + ": alias: '" + usedalias + "', key: '" + finalresult + "'", Colors.Text);
                                     State.currentkey[category] = finalresult;
                                     State.usedalias[category] = usedalias;
                                     return true;
-
                                 }
                             }
 
-                            // other cats
+                            if (category.Equals("wsocmdrecipient") && finalresult.Equals("WSO"))
+                            {
+                                return false;
+                            }
 
+                            // other cats
                             State.currentkey[category] = finalresult;
                             State.usedalias[category] = usedalias;
 
                             Log.Write("Have result, identified as " + category + ": " + usedalias, Colors.Text);
-
                         }
 
                         return haveresult;

@@ -19,7 +19,7 @@ namespace VAICOM
             public partial class Database
             {
                 // txt file export
-                public static void ExportMasterKeywordString()
+                public static string ExportMasterKeywordString()
                 {
                     try
                     {
@@ -35,14 +35,16 @@ namespace VAICOM
                         string filename = "keywords.txt";
                         string path = State.VA_APPS + "\\" + AppData.RootFolder + "\\" + AppData.SubFolders["export"] + "\\" + filename;
                         File.WriteAllText(path, writestring);
-                        System.Windows.Clipboard.SetDataObject(writestring);
+                        ExportKeywordsAsHTML();
                         Log.Write("File export success.", Colors.Text);
 
+                        return writestring;
                     }
                     catch (Exception a)
                     {
                         Log.Write("There was a problem during file export." + a.Message, Colors.Warning);
                         UI.Playsound.Error();
+                        return "";
                     }
                 }
 
@@ -56,6 +58,7 @@ namespace VAICOM
                         string filename = "keywords.csv";
                         string path = State.VA_APPS + "\\" + AppData.RootFolder + "\\" + AppData.SubFolders["export"] + "\\" + filename;
                         File.WriteAllText(path, writestring);
+                        ExportKeywordsAsHTML();
                         Log.Write("File export success.", Colors.Text);
                         UI.Playsound.Commandcomplete();
                         ExportMasterKeywordString();
@@ -66,6 +69,25 @@ namespace VAICOM
                     {
                         Log.Write("There was a problem during file export.", Colors.Text);
                         UI.Playsound.Error();
+                        return false;
+                    }
+                }
+
+                public static bool ExportKeywordsAsHTML()
+                {
+                    try
+                    {
+                        string writestring = Aliases.CreateHTMLFile();
+                        string filename = "keywords.html";
+                        string path = State.VA_APPS + "\\" + AppData.RootFolder + "\\" + AppData.SubFolders["export"] + "\\" + filename;
+                        File.WriteAllText(path, writestring);
+                        Extensions.Kneeboard.OpenKneeboardBridge.RegisterKeywordsHtmlPlugin(path);
+                        Log.Write("HTML keywords export success.", Colors.Text);
+                        return true;
+                    }
+                    catch
+                    {
+                        Log.Write("There was a problem during HTML keywords export.", Colors.Text);
                         return false;
                     }
                 }

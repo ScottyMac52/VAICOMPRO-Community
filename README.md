@@ -8,6 +8,14 @@
 
 VAICOM Community Edition for DCS World
 
+## Web Dashboard Demo
+
+A basic web dashboard demo (mock data, no live VoiceAttack/VAICOM session required) is available here:
+
+- [Dashboard Demo](docs/demo/index.html)
+- [Demo Setup and Mock Endpoint](docs/demo/README.md)
+- [Privacy Policy](docs/Privacy-Policy.md)
+
 ## Overview - Community Edition
 
 On 31 OCT 2022 Hollywood_315 open sourced his awesome AI communications software for DCS Word. VAICOMPRO has been the launch pad for VR flyers in DCS to create a
@@ -15,7 +23,7 @@ immersive environment free from the constraints of keyboard or mouse-controlled 
 
 A group of community members have patched his work to make it compatible with DCS 2.8.XXXXX and later. This is a standalone installer that will replace your previous version of VAICOM. It will not work with DCS 2.7.XXXXX or erlier.
 
-We now have VAICOM Community Edition running well with DCS 2.8.X.X and are looking where we can take it going forward with lots of new modules coming to DCS World.
+We now have VAICOM Community Edition running well with DCS 3.0.X.X and are looking where we can take it going forward with lots of new modules coming to DCS World.
 We continue to develop VAICOMPRO to keep it functioning with changes to DCS. That said, there will be issues from time to time. So please use the issues register here on GitHub to report them.
 
 Remember this is a community group, a group that donates their time to keep this awesome software alive. Be respectful and patient, we all have real jobs too. Join our Discord Server (link Below) and become part of our community.
@@ -30,9 +38,9 @@ The VAICOM Community Team
 
 ## Known Issues
 
-VAICOM Community 2.8.X.X is not designed to be backwards compatible with DCS 2.7.X If you wish to continue using VAICOMPRO for DCS 2.7, please use Hollywood_315's final release and not VAICOMPRO Community.
+VAICOM Community 3.0.X.X is not designed to be backwards compatible with DCS 2.7.X If you wish to continue using VAICOMPRO for DCS 2.7, please use Hollywood_315's final release and not VAICOMPRO Community.
 
-VAICOM Community Edition will not pass the Integrity Check on Multiplayer Servers that require Pure Client Scripts unless the AIRIO and Kneeboard extensions are deactivated via the VAICOMPRO UI.
+VAICOM Community Edition will not pass the Integrity Check on Multiplayer Servers that require Pure Client Scripts unless the legacy Kneeboard extension is deactivated via the VAICOMPRO UI.
 This is because VAICOMPRO adds lines to some of DCS World's core LUA files to enable it to function. Multiplayer Server administrators must enable Pure Client Scripts as an option as it is off by default. Very few Servers require Pure Client Scripts. This is something that only ED can change.
 
 DiCE: DCS Integrated Countermeasure Editor creates many functionality issues with VAICOM Community, and it is recommended this be uninstalled before using VAICOM Community.
@@ -74,31 +82,37 @@ Flashing Comms Menu after DCS World update is a known issue and can be resolved 
 ## Patch Notes
 
 
-**VAICOM plugin 3.0.1.8**
+This is a major update for the VAICOM Kneeboard, it includes may enhancements to the UI and UX. The Kneeboard now allows the display on either OpenKneeboard via the OKB Out plugin or on an iPad via the soon to be released VAICOM iOS App. This is a big step towards allowing the upgraded Kneeboard to be used by both VR and Flatscreen DCS pilots and makes the old Vaicom DCS Kneeboard overlay redundant. In a future version of VAICOM the old overlay for the DCS kneeboard will be depreciated as its impact on the Integrity Check (IC) is something we need to move away from. 
 
-This update fixes a bug Introduced in the last version for Ground and tower commands. Adds some new Tanker recipients and some more AI_ATC functionality. It also see the branding change from Vaicom Pro to just Vaicom, this is long overdue as there is no paid content in the community version.
+Additions
+- Added refactored version of the VAICOM kneeboard that allows display on OpenKneeboard, iPad and a web browser.	
+- Added new VAICOM Kneeboard scaling depending on device, includes UI controls and drawers.
+- Added new LAN Access to VAICOM kneeboard to allow the kneeboard to be displayed on local network devices.
+- Added automatic firewall configuration for LAN Access (user can decline and manually configure if they like).
+- Added new draw tool to VAICOM Kneeboard, now allows drawing on all tabs independently including the EFB tab Moving Map.
+- Added Landscape orientation option for Vaicom Kneeboard on iPad and Web Browser.
+- Added new commands for Ground Crew “Open DTC manager”, “Open DTC editor” for DTC management on ground.
+- Added new EFB Moving Map layers SAM threats and MIZ draw layer.
+- Added AH-64D Apache DTC import and SA markup.
 
--	Fix conflict errors in the Aliases with "Request Taxi".
--	Add new S3 Tanker callsigns Bloodhound, Mauler and Navy One.
--	Add new return to approach AI_ATC command.
--	Slight changes in Moose Airboss commands and additional "Airboss Training Pattern" command.
--	New Vaicom branding and artwork.
-
-
-YOU WILL NEED A KEYWORD RESET AND RESTART VOICE ATTACK, DO FINISH IN THE EDITOR AND PASTE THE NEW KEYWORD SET TO THE PROFILE AS DESCRIBED IN THE MANUAL.
+Improvements
+- Reworked FLT PLN Tab runtime and DTC Comms handling that now is aircraft specific in layout.
+- Refined F10 map marker display on both the FLT PLN Tab and the EFB Moving Map, now with popup data block.
+- Improved map and overlay stability when EFB Moving Map is in North Up and has Follow Me selected.
+- Improved EFB Moving Map north pointer now is clickable to snap to North Up briefly then back to Track up if that is the selected mode.
+	
+Fixes
+- Fixed performance issue due to excessive collection of mission data (Thanks to DKS Dev Juicebox for the steer on this bug).
+- Fixed FLT PLN NAVLOG Auto ATA logging when landing point is also takeoff point.
+- Fixed many backend calls to be more efficient in using cached data when possible.
 
 Known Issues
-
--	Rearming Request with Ground Crew will not open Rearming UI, only rearms last selection (Use Options Command to access menu for now).
-
-There have been changes since DCS Version 2.9.6.X that adds new rearm routine to support
-Dynamic Spawn Client Slots, Some Users have reported issues when jumping between Dynamic slots and Vaicom Pro not recognizing the module.
-
-**Note the MSI version below is for Voice Attack 1.16 and Voice Attack 2.0 or greater only. If you have both installed, you must manually select the path to the version you would like to install Vaicom.**
+- C-130J Select Tunes radio command will tune radio but not change AMU or CNI-MU display.
+- George AI the AH-64D M299_EMPTY racks if loaded with other missiles break direct weapon selection (still working a fix for this).
 
 ## Community Team
 
-Pene, Special K, D3adCy11nd3r, Folgers, Hornblower793, Liam8, MAXsenna, MisterOutofTime, Raskit and stag1975
+Pene, Special K, Sleighzy, D3adCy11nd3r, Folgers, Hornblower793, Liam8, MAXsenna, MisterOutofTime, Raskit, Hue Jass and stag1975
 
 ## Patreon Donations
 
@@ -107,4 +121,4 @@ If you want to donate a beer, visit the Official Vaicom Patreon.
 
 
 #### Beta Team
-104th_Aeons, GSG-3|Turbine|202, DrChainsaw, Jaeger, Nicola, Padinn, SPAZ-505, tomeye, Virus, Bonz RexExGSR, LawnBoy and Scotia
+104th_Aeons, GSG-3|Turbine|202, DrChainsaw, Jaeger, Nicola, Padinn, SPAZ-505, tomeye, Virus, Bonz RexExGSR, LawnBoy, Scotia, MrAxen, Haack, Contour, DragonBlade117, apogeo, ApocV, Goose, UnseenKill and Trigger.

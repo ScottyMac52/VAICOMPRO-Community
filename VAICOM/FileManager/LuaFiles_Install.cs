@@ -14,12 +14,89 @@ namespace VAICOM
             public static partial class Lua
             {
 
+                private static void ApplyDynamicLuaFileSettings()
+                {
+                    if (LuaFiles.ContainsKey("2.8 ATC.lua"))
+                    {
+                        var atcFile = LuaFiles["2.8 ATC.lua"];
+                        bool carrierSuppressAutoEnabled = State.activeconfig != null && State.activeconfig.CarrierSuppressAuto;
+
+                        if (carrierSuppressAutoEnabled)
+                        {
+                            atcFile.source = Properties.Resources.Append_Core_ATC;
+                            atcFile.source_legacy = Properties.Resources.Append_Core_ATC;
+                        }
+                        else
+                        {
+                            atcFile.source = string.Empty;
+                            atcFile.source_legacy = string.Empty;
+                        }
+                    }
+
+                    if (!LuaFiles.ContainsKey("2.9 WSO Renderer.js"))
+                    {
+                        return;
+                    }
+
+                    var rendererFile = LuaFiles["2.9 WSO Renderer.js"];
+                    bool hideDialog = State.activeconfig != null && State.activeconfig.HideF4EDialog;
+
+                    if (hideDialog)
+                    {
+                        rendererFile.source = Properties.Resources.Append_F4E_Jester_Renderer;
+                        rendererFile.source_legacy = Properties.Resources.Append_F4E_Jester_Renderer;
+                        rendererFile.stringsource = Properties.Resources.Append_F4E_Jester_Renderer;
+                    }
+                    else
+                    {
+                        rendererFile.source = "";
+                        rendererFile.source_legacy = "";
+                        rendererFile.stringsource = "";
+                    }
+                }
+
+                private static void EnsureIcaoOverridesFile(string savedGamesRoot, string dcsVersionFolder, bool forcequiet)
+                {
+                    try
+                    {
+                        string targetFolder = Path.Combine(savedGamesRoot, dcsVersionFolder, "Scripts", "VAICOMPRO");
+                        if (!Directory.Exists(targetFolder))
+                        {
+                            Directory.CreateDirectory(targetFolder);
+                        }
+
+                        string targetPath = Path.Combine(targetFolder, "ICAOOverrides.lua");
+                        string content = Properties.Resources.ResourceManager.GetString("ICAOOverrides_lua");
+                        if (string.IsNullOrWhiteSpace(content))
+                        {
+                            Log.Write("ICAOOverrides.lua resource missing, skipping ICAO override file install.", Colors.Warning);
+                            return;
+                        }
+
+                        File.WriteAllText(targetPath, content);
+
+                        if (!forcequiet)
+                        {
+                            Log.Write("   Reset: ICAOOverrides.lua", Colors.Recognition);
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        if (!forcequiet)
+                        {
+                            Log.Write("Could not install ICAOOverrides.lua: " + e.Message, Colors.Warning);
+                        }
+                    }
+                }
+
                 public static void LuaFiles_Install(bool restore, bool forcequiet)
                 {
                     // --- finds all DCS install locations and manipulates lua files
 
                     try
                     {
+                        ApplyDynamicLuaFileSettings();
+
                         State.dcsinstalled = false;
                         int installcounter = 0;
 
@@ -189,6 +266,11 @@ namespace VAICOM
                                         Log.Write("   Saved Games folder = " + UserSavedGamesFolder + "\\" + Server.dcsversion[set.Key], Colors.Text);
                                     }
 
+                                    if (!restore)
+                                    {
+                                        EnsureIcaoOverridesFile(UserSavedGamesFolder, Server.dcsversion[set.Key], forcequiet);
+                                    }
+
                                     // ----- do LUA files -------------------
                                     // install/reset the lua files for this DCS version
 
@@ -229,8 +311,30 @@ namespace VAICOM
                                         }
                                         else // to Saved Games
                                         {
-                                            basepath = UserSavedGamesFolder + "\\" + Server.dcsversion[set.Key] + "\\" + thisfile.installfolder;
+                                            bool isJesterModInstall = !string.IsNullOrWhiteSpace(thisfile.installfolder)
+                                                && thisfile.installfolder.StartsWith("jester\\mods", StringComparison.OrdinalIgnoreCase);
+
+                                            if (isJesterModInstall)
+                                            {
+                                                basepath = UserSavedGamesFolder + "\\DCS_F4E\\" + thisfile.installfolder;
+                                            }
+                                            else
+                                            {
+                                                basepath = UserSavedGamesFolder + "\\" + Server.dcsversion[set.Key] + "\\" + thisfile.installfolder;
+                                            }
                                         }
+
+                                        // Validate basepath
+                                        if (string.IsNullOrEmpty(basepath) || basepath.Length <= 3)
+                                        {
+                                            Log.Write($"Invalid basepath: {basepath}. Skipping directory creation.", Colors.Warning);
+                                            continue;
+                                        }
+
+                                        // Debug logs for paths
+                                        //Log.Write($"SavedGamesFolder: {UserSavedGamesFolder}", Colors.Text); // Tuned off for now
+                                        //Log.Write($"dcsprogramfilesfolder: {dcsprogramfilesfolder}", Colors.Text);
+                                        //Log.Write($"basepath: {basepath}", Colors.Text);
 
                                         // create folder if doesn't exit yet..
 
@@ -249,99 +353,108 @@ namespace VAICOM
                                         {
                                             // ----- remove the file first (unless string replace type) ----
 
-                                            if (State.luahardreset && thisfile.hardreset && !thisfile.stringreplace)
+                                            bool isJesterModInstall = !string.IsNullOrWhiteSpace(thisfile.installfolder)
+                                                && thisfile.installfolder.StartsWith("jester\\mods", StringComparison.OrdinalIgnoreCase);
+
+                                            if ((State.luahardreset || isJesterModInstall) && thisfile.hardreset && !thisfile.stringreplace)
                                             {
-                                                if (!thisfile.AIRIO || (thisfile.AIRIO && State.jesteractivated))
+                                                if (File.Exists(path))
                                                 {
-                                                    if (File.Exists(path))
-                                                    {
-                                                        File.Delete(path);
-                                                    }
-                                                    if (File.Exists(path + ".old"))
-                                                    {
-                                                        File.Delete(path + ".old");
-                                                    }
+                                                    File.Delete(path);
+                                                }
+                                                if (File.Exists(path + ".old"))
+                                                {
+                                                    File.Delete(path + ".old");
                                                 }
                                             }
 
                                             // -----  write the new file -----------------------------------------
 
-                                            string writestring = "";
+                                                string writestring = "";
+
+                                                string effectiveOrig = uselegacy && !string.IsNullOrEmpty(thisfile.orig_legacy)
+                                                    ? thisfile.orig_legacy
+                                                    : thisfile.orig;
+                                                string effectiveSource = uselegacy && !string.IsNullOrEmpty(thisfile.source_legacy)
+                                                    ? thisfile.source_legacy
+                                                    : thisfile.source;
 
                                             if (thisfile.AIRIO) // 
                                             {
+                                                bool isF14JesterMiniWheelFile =
+                                                    (!string.IsNullOrWhiteSpace(thisfile.installfolder)
+                                                     && thisfile.installfolder.Equals("Mods\\aircraft\\F14\\Cockpit\\Scripts\\JesterAI", StringComparison.OrdinalIgnoreCase)
+                                                     && (thisfile.filename.Equals("JesterAI_Page.lua", StringComparison.OrdinalIgnoreCase)
+                                                         || thisfile.filename.Equals("init.lua", StringComparison.OrdinalIgnoreCase)))
+                                                    || (!string.IsNullOrWhiteSpace(thisfile.installfolder)
+                                                        && thisfile.installfolder.Equals("Mods\\aircraft\\F14\\Cockpit", StringComparison.OrdinalIgnoreCase)
+                                                        && thisfile.filename.Equals("proxy_device.lua", StringComparison.OrdinalIgnoreCase));
 
-                                                if (State.jesteractivated)
+                                                bool airioFeatureEnabledForFile = State.dll_installed_rio
+                                                    && (isF14JesterMiniWheelFile
+                                                        ? State.activeconfig.RIO_MiniWheel_Enabled
+                                                        : State.activeconfig.RIO_Enabled);
+
+                                                if (thisfile.stringreplace)
                                                 {
-                                                    if (thisfile.stringreplace)
+                                                    // repair if left in legacy state
+                                                    string searchstr = thisfile.stringsource;
+                                                    string replacestr = thisfile.stringorig;
+
+                                                    // write the file
+                                                    try
                                                     {
-
-                                                        // repair if left in legacy state
-
-                                                        string searchstr = thisfile.stringsource;
-                                                        string replacestr = thisfile.stringorig;
-
-
-                                                        // write the file
-                                                        try
-                                                        {
-                                                            writestring = File.ReadAllText(path);
-                                                            writestring = writestring.Replace(searchstr, replacestr);
-                                                            File.WriteAllText(path, writestring);
-                                                        }
-                                                        catch
-                                                        {
-                                                        }
-
-
+                                                        writestring = File.ReadAllText(path);
+                                                        writestring = writestring.Replace(searchstr, replacestr);
+                                                        File.WriteAllText(path, writestring);
                                                     }
-                                                    else // normal i.e. not string findreplace: Jester page
+                                                    catch
                                                     {
-
-                                                        if (!(State.dll_installed_rio && State.activeconfig.RIO_Enabled) || restore)
-                                                        {
-                                                            // AIRIO disabled: reset functions to original
-                                                            writestring = thisfile.orig; // <-- this is used when RIO not enabled
-                                                        }
-                                                        else // normal, RIO is enabled
-                                                        {
-
-                                                            if (thisfile.append)
-                                                            {
-                                                                writestring = thisfile.orig;
-
-                                                                if (!restore)
-                                                                {
-                                                                    writestring += "\n" + thisfile.source;
-                                                                }
-                                                            }
-                                                            else // replace type
-                                                            {
-                                                                if (thisfile.reset || restore)
-                                                                {
-                                                                    writestring = thisfile.orig;
-                                                                }
-                                                                else
-                                                                {
-                                                                    writestring = thisfile.source;
-                                                                }
-                                                            }
-                                                        }
-
-                                                        try
-                                                        {
-                                                            using (StreamWriter writer = new StreamWriter(path, true))
-                                                            {
-                                                                writer.Write(writestring);
-                                                            }
-                                                        }
-                                                        catch
-                                                        {
-                                                        }
                                                     }
                                                 }
-                                                else // Jester not activated, no action
+                                                else // normal i.e. not string findreplace: Jester page
                                                 {
+
+                                                    if (!airioFeatureEnabledForFile || restore)
+                                                    {
+                                                        // AIRIO disabled: reset functions to original
+                                                        writestring = effectiveOrig; // <-- this is used when RIO not enabled
+                                                    }
+                                                    else // normal, RIO is enabled
+                                                    {
+
+                                                        if (thisfile.append)
+                                                        {
+                                                            writestring = effectiveOrig;
+
+                                                            if (!restore)
+                                                            {
+                                                                writestring += "\n" + effectiveSource;
+                                                            }
+                                                        }
+                                                        else // replace type
+                                                        {
+                                                            if (thisfile.reset || restore)
+                                                            {
+                                                                writestring = effectiveOrig;
+                                                            }
+                                                            else
+                                                            {
+                                                                writestring = effectiveSource;
+                                                            }
+                                                        }
+                                                    }
+
+                                                    try
+                                                    {
+                                                        using (StreamWriter writer = new StreamWriter(path, true))
+                                                        {
+                                                            writer.Write(writestring);
+                                                        }
+                                                    }
+                                                    catch
+                                                    {
+                                                    }
                                                 }
                                             }
                                             else //not AIRIO i.e. for regular lua files
@@ -385,13 +498,27 @@ namespace VAICOM
                                                     }
                                                     else // not restore
                                                     {
-                                                        if (uselegacy)
+                                                        if (thisfile.filename.Equals("JesterAI_Page.lua", StringComparison.OrdinalIgnoreCase))
                                                         {
-                                                            writestring = thisfile.orig_legacy + "\n" + thisfile.source_legacy;
+                                                            if (uselegacy)
+                                                            {
+                                                                writestring = thisfile.source_legacy;
+                                                            }
+                                                            else
+                                                            {
+                                                                writestring = thisfile.source;
+                                                            }
                                                         }
                                                         else
                                                         {
-                                                            writestring = thisfile.orig + "\n" + thisfile.source;
+                                                            if (uselegacy)
+                                                            {
+                                                                writestring = thisfile.orig_legacy + "\n" + thisfile.source_legacy;
+                                                            }
+                                                            else
+                                                            {
+                                                                writestring = thisfile.orig + "\n" + thisfile.source;
+                                                            }
                                                         }
                                                     }
                                                 }
@@ -521,7 +648,7 @@ namespace VAICOM
 
                                     if (!forcequiet)
                                     {
-                                        Log.Write("   " + updatecounter + "/10 DCS-side files were updated.", Colors.Text);
+                                        Log.Write("   " + updatecounter + "/9 DCS-side files were updated.", Colors.Text);
                                     }
 
                                     // Done, now install theme for this DCS version:

@@ -6,6 +6,7 @@
         public int device;
         public int command;
         public double value;
+        public int delayMs;
     }
 
     public static partial class DeviceActionsLibrary
@@ -13,6 +14,7 @@
 
         public static class Devices
         {
+            public static int PROXY = 1;
             public static int ICS = 2;
             public static int ARC159 = 3;
             public static int ARC182 = 4;

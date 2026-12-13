@@ -7,8 +7,6 @@ using VAICOM.Extensions.RIO;
 using VAICOM.PushToTalk;
 using VAICOM.Static;
 
-
-
 namespace VAICOM
 {
     namespace Servers
@@ -92,6 +90,18 @@ namespace VAICOM
                         {
                             TACANunits.Add(unit);
                         }
+                        if (unit.callsign.Contains("Navy One") || unit.fullname.Contains("Navy One")) //Add New S3 Tanker Callsigns
+                        {
+                            TACANunits.Add(unit);
+                        }
+                        if (unit.callsign.Contains("Bloodhound") || unit.fullname.Contains("Bloodhound"))
+                        {
+                            TACANunits.Add(unit);
+                        }
+                        if (unit.callsign.Contains("Mauler") || unit.fullname.Contains("Mauler"))
+                        {
+                            TACANunits.Add(unit);
+                        }
                     }
                     foreach (DcsUnit unit in State.currentstate.availablerecipients["ATC"])
                     {
@@ -120,40 +130,101 @@ namespace VAICOM
             {
                 try
                 {
-                    List<DcsUnit> DLunits = new List<DcsUnit>();
+                    List<DcsUnit> awacsUnits = new List<DcsUnit>();
+                    List<DcsUnit> supercarrierUnits = new List<DcsUnit>();
+                    List<DcsUnit> escortShipUnits = new List<DcsUnit>();
+
+                    Func<DcsUnit, bool> isAwacsLikeUnit = unit =>
+                    {
+                        if (unit == null)
+                        {
+                            return false;
+                        }
+
+                        string unitName = (unit.callsign ?? string.Empty) + " " + (unit.fullname ?? string.Empty);
+                        string typeName = unit.typename ?? string.Empty;
+
+                        bool isKnownAwacsCallsign = unitName.IndexOf("Darkstar", StringComparison.OrdinalIgnoreCase) >= 0
+                            || unitName.IndexOf("Focus", StringComparison.OrdinalIgnoreCase) >= 0
+                            || unitName.IndexOf("Magic", StringComparison.OrdinalIgnoreCase) >= 0
+                            || unitName.IndexOf("Overlord", StringComparison.OrdinalIgnoreCase) >= 0
+                            || unitName.IndexOf("Wizard", StringComparison.OrdinalIgnoreCase) >= 0;
+
+                        bool isHawkeyeType = typeName.IndexOf("E-2D", StringComparison.OrdinalIgnoreCase) >= 0
+                            || typeName.IndexOf("E-2C", StringComparison.OrdinalIgnoreCase) >= 0
+                            || typeName.IndexOf("Hawkeye", StringComparison.OrdinalIgnoreCase) >= 0;
+
+                        bool isSentryType = typeName.IndexOf("E-3A", StringComparison.OrdinalIgnoreCase) >= 0
+                            || typeName.IndexOf("E-3", StringComparison.OrdinalIgnoreCase) >= 0
+                            || typeName.IndexOf("Sentry", StringComparison.OrdinalIgnoreCase) >= 0;
+
+                        bool isWedgetailType = typeName.IndexOf("E-7A", StringComparison.OrdinalIgnoreCase) >= 0
+                            || typeName.IndexOf("E-7", StringComparison.OrdinalIgnoreCase) >= 0
+                            || typeName.IndexOf("Wedgetail", StringComparison.OrdinalIgnoreCase) >= 0;
+
+                        return isKnownAwacsCallsign || isHawkeyeType || isSentryType || isWedgetailType;
+                    };
+
+                    Action<DcsUnit> addUniqueAwacs = unit =>
+                    {
+                        if (unit == null)
+                        {
+                            return;
+                        }
+
+                        bool exists = awacsUnits.Any(u => u.id_ == unit.id_);
+                        if (!exists)
+                        {
+                            awacsUnits.Add(unit);
+                        }
+                    };
 
                     foreach (DcsUnit unit in State.currentstate.availablerecipients["AWACS"])
                     {
-                        if (unit.callsign.Contains("Darkstar") || unit.fullname.Contains("Darkstar"))
+                        if (isAwacsLikeUnit(unit))
                         {
-                            DLunits.Add(unit);
-                        }
-                        if (unit.callsign.Contains("Focus") || unit.fullname.Contains("Focus"))
-                        {
-                            DLunits.Add(unit);
-                        }
-                        if (unit.callsign.Contains("Magic") || unit.fullname.Contains("Magic"))
-                        {
-                            DLunits.Add(unit);
-                        }
-                        if (unit.callsign.Contains("Overlord") || unit.fullname.Contains("Overlord"))
-                        {
-                            DLunits.Add(unit);
-                        }
-                        if (unit.callsign.Contains("Wizard") || unit.fullname.Contains("Wizard"))
-                        {
-                            DLunits.Add(unit);
+                            addUniqueAwacs(unit);
                         }
                     }
+
+                    foreach (KeyValuePair<string, List<DcsUnit>> recipientCategory in State.currentstate.availablerecipients)
+                    {
+                        if (recipientCategory.Key.Equals("AWACS", StringComparison.OrdinalIgnoreCase)
+                            || recipientCategory.Key.Equals("Opposition", StringComparison.OrdinalIgnoreCase))
+                        {
+                            continue;
+                        }
+
+                        foreach (DcsUnit unit in recipientCategory.Value)
+                        {
+                            if (isAwacsLikeUnit(unit))
+                            {
+                                addUniqueAwacs(unit);
+                            }
+                        }
+                    }
+
                     foreach (DcsUnit unit in State.currentstate.availablerecipients["ATC"])
                     {
-                        if (unit.fullname.ToLower().Contains("ticonderoga") || unit.callsign.ToLower().Contains("ticonderoga") || (CheckSuperCarrier(unit.callsign + unit.fullname) && !(unit.callsign + unit.fullname).ToLower().Contains("kuznetsov") && !(unit.callsign + unit.fullname).ToLower().Contains("vinson")))
+                        string unitName = (unit.callsign ?? string.Empty) + " " + (unit.fullname ?? string.Empty);
+                        string lowerName = unitName.ToLower();
+
+                        if (CheckSuperCarrier(unitName) && !lowerName.Contains("kuznetsov") && !lowerName.Contains("vinson"))
                         {
-                            DLunits.Add(unit);
+                            supercarrierUnits.Add(unit);
+                        }
+                        else if (lowerName.Contains("ticonderoga") || lowerName.Contains("arleigh burke"))
+                        {
+                            escortShipUnits.Add(unit);
                         }
 
                     }
-                    State.currentstate.DLunits = DLunits.OrderBy(o => o.range).ToList(); //pene what's going on here??
+
+                    State.currentstate.DLunits = awacsUnits.OrderBy(o => o.range)
+                        .Concat(supercarrierUnits.OrderBy(o => o.range))
+                        .Concat(escortShipUnits.OrderBy(o => o.range))
+                        .ToList();
+
                     helper.getDLstate();
                 }
                 catch
@@ -164,23 +235,25 @@ namespace VAICOM
 
             public static void GetAuxMenu()
             {
-                if (State.currentstate.menuaux != null)
+                if (!State.activeconfig.ImportOtherMenu)
                 {
-                    if (!State.activeconfig.ImportOtherMenu || State.menuauximported)
-                    {
-                    }
-                    else
-                    {
-                        try
-                        {
-                            ImportAuxMenu();
-                        }
-                        catch
-                        {
-                            Log.Write("There was a problem importing F10 menu items.", Colors.Text); // TODO need seperate for Moose??
-                            State.menuauximported = false;
-                        }
-                    }
+                    return;
+                }
+
+                if (State.currentstate.menuaux == null)
+                {
+                    Log.Write("No F10 menu data available to process. Ensure the module is connected and try again.", Colors.Text);
+                    return;
+                }
+
+                try
+                {
+                    Log.Write("Processing F10 menu items...", Colors.Text);
+                    ImportAuxMenu(); // Always process the menu
+                }
+                catch (Exception ex)
+                {
+                    Log.Write($"There was a problem importing F10 menu items: {ex.Message}", Colors.Text);
                 }
             }
 
@@ -203,10 +276,9 @@ namespace VAICOM
 
             public static bool tunedforAOCS;
 
+
             public static void ProcessServerData()
             {
-
-                // first set deep debug mode if special user:
                 State.deepdebugmode = State.clientmode.Equals(ClientModes.Debug) || State.currentstate.playerusername.Equals(State.debuguser);
 
                 if (State.currentstate.playerusername.Equals(State.debuguser))
@@ -226,28 +298,33 @@ namespace VAICOM
                     });
                 }
 
-                // received something;
                 State.dcsrunning = true;
 
-                // set new beacon state
                 State.oneradioactive = AtLeastOneRadioCount();
                 State.beaconlocked = State.oneradioactive;
 
-                // always check module first
+                // Validate module first
                 ValidateDcsModule(true); // true = silent
-                PTT.PTT_ApplyNewConfig();
-                State.AIRIOactive = State.jesteractivated && State.dll_installed_rio && State.activeconfig.RIO_Enabled && State.currentmodule.Equals(Products.DCSmodules.LookupTable[State.riomod]);
+                if (!State.moduleConnected)
+                {
+                    Log.Write("Module validation failed. Unable to connect to module.", Colors.Warning);
+                    return; // Exit early if module validation fails
+                }
 
-                // new mission?
+                // PTT configuration and activate AIRIO if conditions are met
+                PTT.PTT_ApplyNewConfig();
+                State.AIRIOactive = State.dll_installed_rio && 
+                                    State.activeconfig.RIO_Enabled && 
+                                    State.IsAirioTomcatModule();
+
                 if (DetectNewMission())
                 {
+                    Log.Write("New mission detected. Initializing...", Colors.Text);
                     InitNewMission();
                 }
 
-                // insert AOCS
                 AOCSProvider.AddAOCSUnit();
 
-                // for AIRIO: update state
                 if (State.AIRIOactive)
                 {
                     try
@@ -256,8 +333,36 @@ namespace VAICOM
                         CreateListTACAN();
                         CreateListDL();
                     }
-                    catch
+                    catch (Exception ex)
                     {
+                        Log.Write($"Failed to update AIRIO state: {ex.Message}", Colors.Warning);
+                    }
+                }
+
+                if (!State.AIRIOactive
+                    && (State.IsF4E || State.IsAH64D)
+                    && State.activeconfig.ICShotmic_useswitch)
+                {
+                    bool hotmic = State.IsF4EIntercomSelected();
+                    bool previous = State.activeconfig.ICShotmic;
+                    State.activeconfig.ICShotmic = hotmic;
+
+                    if (previous != hotmic)
+                    {
+                        double pilotIcsArg = State.currentstate.riostate != null ? State.currentstate.riostate.f4ePilotIcs : 0;
+                        Log.Write($"{State.currentmodule.Id} ICS switch: hotmic={hotmic}, releaseHot={State.activeconfig.ReleaseHot}, intercomDevice={State.currentstate.intercom}, pilotIcsArg={pilotIcsArg:0.000}", Colors.Inline);
+                        PushToTalk.PTT.PTT_Manage_Listen_VA(State.activeconfig.ReleaseHot || hotmic);
+                        PushToTalk.PTT.PTT_Manage_Listen_VAICOM(!State.activeconfig.ReleaseHot || hotmic);
+                    }
+
+                    if (State.configwindowopen
+                        && (State.configurationwindow != null))
+                    {
+                        State.configurationwindow.Dispatcher.BeginInvoke((MethodInvoker)delegate
+                        {
+                            State.configurationwindow.CheckBoxHotMic();
+                            State.configurationwindow.Dictate_set_relhot_Light(State.activeconfig.ICShotmic);
+                        });
                     }
                 }
 
@@ -277,18 +382,42 @@ namespace VAICOM
                 }
                 else
                 {
-                    PTT.PTT_Manage_Listen_States_OnPressRelease(false, false);
+                    bool txLinkActive = State.activeconfig.MP_UseTXLink
+                        && !(State.activeconfig.MP_TXLink_MPOnly && !State.currentstate.multiplayer);
+                    bool holdTxLinkState = txLinkActive && (State.TXLinkMenuHoldActive || State.TXLinkExplicitSuspendRequested);
+
+                    if (!holdTxLinkState)
+                    {
+                        PTT.PTT_Manage_Listen_States_OnPressRelease(false, false);
+                    }
                 }
 
-                GetAuxMenu();
+                // Process F10 menu after module validation
+                EnsureModuleConnectedAndProcessF10Menu();
 
                 VAICOM.Interfaces.VA_Plugin.VA_ExposeVariables(State.Proxy);
 
                 State.Stopwatch.Stop();
+            }
 
-                Log.Write("Server update processed.", Colors.Inline);
-
-
+            private static void EnsureModuleConnectedAndProcessF10Menu()
+            {
+                if (State.moduleConnected)
+                {
+                    GetAuxMenu();
+                }
+                else
+                {
+                    Log.Write("Module not connected yet. Retrying F10 menu processing in 5 seconds...", Colors.Warning);
+                    System.Threading.Tasks.Task.Delay(5000).ContinueWith(_ =>
+                    {
+                        ValidateDcsModule(true); // Revalidate module connection
+                        if (State.moduleConnected)
+                        {
+                            EnsureModuleConnectedAndProcessF10Menu(); // Retry only when connection is actually restored to fix stale session state.
+                        }
+                    });
+                }
             }
 
         }

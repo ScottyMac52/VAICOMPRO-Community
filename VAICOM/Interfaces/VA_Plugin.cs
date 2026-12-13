@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading;
 using VAICOM.Client;
+using VAICOM.Extensions.AIWSO;
 using VAICOM.Extensions.WorldAudio;
 using VAICOM.FileManager;
 using VAICOM.PushToTalk;
@@ -54,8 +55,15 @@ namespace VAICOM
                     return;
                 }
 
-                string contextinput = Helpers.Common.StringNormalize(vaProxy.Context);
+                string contextinput = API.NormalizeKneeboardContext(Helpers.Common.StringNormalize(vaProxy.Context));
                 bool longpress = State.Proxy.Utility.ParseTokens("{CMDLONGPRESSINVOKED}") == "1";
+
+                if (API.IsOpenKneeboardActionContext(contextinput))
+                {
+                    API.ControlOpenKneeboardOut(vaProxy, contextinput);
+                    VA_ExposeVariables(State.Proxy);
+                    return;
+                }
 
                 switch (contextinput)
                 {
@@ -116,10 +124,18 @@ namespace VAICOM
                         try
                         {
                             bool _complete = DcsClient.Message.processcommand();
-                            if (PTT.TXLinkApply && _complete)
+
+                            bool keepTxLinkListeningForMenuFlow = State.TXLinkMenuHoldActive
+                                || State.showingoptions
+                                || VAICOM.Extensions.RIO.helper.showingjestermenu;
+                            bool shouldAutoSuspend = State.TXLinkExplicitMenuCloseRequested
+                                || (_complete && !keepTxLinkListeningForMenuFlow);
+
+                            if (PTT.TXLinkApply && shouldAutoSuspend)
                             {
                                 Thread.Sleep(200);
-                                PTT.PTT_Handler(State.Proxy, State.currentTXnode, true, false);
+                                PTT.PTT_ForceSuspendListeningAfterCommand();
+                                State.TXLinkExplicitMenuCloseRequested = false;
                             }
                         }
                         catch (Exception)
@@ -132,7 +148,7 @@ namespace VAICOM
                     // Config window 
 
                     case "config":
-                        UI.Initialize.OpenConfiguration(vaProxy, false); //Pene Broken in VA 1.7.55 WIP
+                        UI.Initialize.OpenConfiguration(vaProxy, false);
                         break;
 
                     case "config.resetwindow":
@@ -142,7 +158,7 @@ namespace VAICOM
                     // Chatter on/off
 
                     case "chatter":
-                        if (State.chatterthemesactivated && State.activeconfig.Chatter_Enabled) // Pene Playing
+                        if (State.activeconfig.Chatter_Enabled)
                         {
                             UI.Playsound.Commandcomplete();
                             Extensions.Chatter.AudioTimer.Chatter_TimerPlayToggle();
@@ -157,7 +173,7 @@ namespace VAICOM
                     // AIRIO profile cmds
 
                     case "airio.showwheel":
-                        if (State.jesteractivated && State.dll_installed_rio)
+                        if (State.dll_installed_rio)
                         {
                             Extensions.RIO.helper.ShowWheel(true);
                         }
@@ -168,8 +184,32 @@ namespace VAICOM
                         }
                         break;
 
+                    case "airio.wheel.visible.on":
+                        if (State.dll_installed_rio)
+                        {
+                            Extensions.RIO.helper.SetMiniWheelVisibility(true);
+                        }
+                        else
+                        {
+                            UI.Playsound.Sorry();
+                            vaProxy.WriteToLog("This command requires AIRIO extension.", Colors.Warning);
+                        }
+                        break;
+
+                    case "airio.wheel.visible.off":
+                        if (State.dll_installed_rio)
+                        {
+                            Extensions.RIO.helper.SetMiniWheelVisibility(false);
+                        }
+                        else
+                        {
+                            UI.Playsound.Sorry();
+                            vaProxy.WriteToLog("This command requires AIRIO extension.", Colors.Warning);
+                        }
+                        break;
+
                     case "airio.dev.radio.tune":
-                        if (State.jesteractivated && State.dll_installed_rio)
+                        if (State.dll_installed_rio)
                         {
                             Client.DcsClient.Message.SetRioDeviceSequence_Radio_Tuning();
                         }
@@ -181,7 +221,7 @@ namespace VAICOM
                         break;
 
                     case "airio.dev.tacan.tune":
-                        if (State.jesteractivated && State.dll_installed_rio)
+                        if (State.dll_installed_rio)
                         {
                             Client.DcsClient.Message.SetRioDeviceSequence_TACAN_Tuning();
                         }
@@ -193,7 +233,7 @@ namespace VAICOM
                         break;
 
                     case "airio.dev.dl.tune":
-                        if (State.jesteractivated && State.dll_installed_rio)
+                        if (State.dll_installed_rio)
                         {
                             Client.DcsClient.Message.SetRioDeviceSequence_Datalink_Tuning();
                         }
@@ -205,7 +245,7 @@ namespace VAICOM
                         break;
 
                     case "airio.dev.radar.sector":
-                        if (State.jesteractivated && State.dll_installed_rio)
+                        if (State.dll_installed_rio)
                         {
                             Client.DcsClient.Message.SetRioDeviceSequence_Radar_Sector();
                         }
@@ -217,7 +257,7 @@ namespace VAICOM
                         break;
 
                     case "airio.map.markers":
-                        if (State.jesteractivated && State.dll_installed_rio)
+                        if (State.dll_installed_rio)
                         {
                             Client.DcsClient.Message.SetRioDeviceSequence_Map_Steerpoints();
                         }
@@ -229,7 +269,7 @@ namespace VAICOM
                         break;
 
                     case "airio.map.markers.track":
-                        if (State.jesteractivated && State.dll_installed_rio)
+                        if (State.dll_installed_rio)
                         {
                             Client.DcsClient.Message.SetRioDeviceSequence_TrackMapMarker();
                         }
@@ -241,7 +281,7 @@ namespace VAICOM
                         break;
 
                     case "airio.map.markers.navigate":
-                        if (State.jesteractivated && State.dll_installed_rio)
+                        if (State.dll_installed_rio)
                         {
                             Client.DcsClient.Message.SetRioDeviceSequence_FlyMapMarker();
                         }
@@ -253,7 +293,7 @@ namespace VAICOM
                         break;
 
                     case "airio.map.navgrid":
-                        if (State.jesteractivated && State.dll_installed_rio)
+                        if (State.dll_installed_rio)
                         {
                             Client.DcsClient.Message.SetRioDeviceSequence_GridMapMarker();
                         }
@@ -264,8 +304,45 @@ namespace VAICOM
                         }
                         break;
 
+                    case "airio.egi.direct":
+                        if (State.dll_installed_rio)
+                        {
+                            Client.DcsClient.Message.SetRioDeviceSequence_EGI_DirectWaypoint();
+                        }
+                        else
+                        {
+                            UI.Playsound.Sorry();
+                            vaProxy.WriteToLog("This command requires AIRIO extension.", Colors.Warning);
+                        }
+                        break;
+
+                    case "airio.shutdown":
+                    case "airio.dev.shutdown":
+                        if (State.dll_installed_rio)
+                        {
+                            Client.DcsClient.Message.SetRioDeviceSequence_Shutdown();
+                        }
+                        else
+                        {
+                            UI.Playsound.Sorry();
+                            vaProxy.WriteToLog("This command requires AIRIO extension.", Colors.Warning);
+                        }
+                        break;
+
+                    case "airio.ggw.prepln":
+                        if (State.dll_installed_rio)
+                        {
+                            Client.DcsClient.Message.SetRioDeviceSequence_GGW_PrePlanned();
+                        }
+                        else
+                        {
+                            UI.Playsound.Sorry();
+                            vaProxy.WriteToLog("This command requires AIRIO extension.", Colors.Warning);
+                        }
+                        break;
+
                     case "airio.dev.laser.code":
-                        if (State.jesteractivated && State.dll_installed_rio)
+                        if (State.dll_installed_rio)
                         {
                             Client.DcsClient.Message.SetRioDeviceSequence_LaserCode();
                         }
@@ -278,222 +355,231 @@ namespace VAICOM
 
                     // Manual tune radios
                     case "dev.radio.setchn":
-                        if (State.PRO)
-                        {
-                            Client.DcsClient.Message.RadioControl_TuneChan();
-                        }
-                        else
-                        {
-                            vaProxy.WriteToLog("This command requires PRO license.", Colors.Critical);
-                        }
+                        Client.DcsClient.Message.RadioControl_TuneChan();
                         break;
 
                     case "dev.radio.setfrq":
-                        if (State.PRO)
-                        {
-                            Client.DcsClient.Message.RadioControl_TuneFreq();
-                        }
-                        else
-                        {
-                            vaProxy.WriteToLog("This command requires PRO license.", Colors.Critical);
-                        }
+                        Client.DcsClient.Message.RadioControl_TuneFreq();
                         break;
 
                     // API calls PTT
 
                     case "ptt.mode.release":
-                        if (State.PRO)
-                        {
-                            API.PTT_Release_Hot(vaProxy);
-                        }
+                        API.PTT_Release_Hot(vaProxy);
                         break;
 
                     case "ptt.mode.page.up":
-                        if (State.PRO)
-                        {
-                            API.PTT_Mode_Page_Up(vaProxy);
-                        }
+                        API.PTT_Mode_Page_Up(vaProxy);
                         break;
 
                     case "ptt.mode.page.dn":
-                        if (State.PRO)
-                        {
-                            API.PTT_Mode_Page_Dn(vaProxy);
-                        }
+                        API.PTT_Mode_Page_Dn(vaProxy);
                         break;
 
                     case "chatter.vol.up":
-                        if (State.PRO)
-                        {
-                            API.Chatter_Vol_Up(vaProxy);
-                        }
+                        API.Chatter_Vol_Up(vaProxy);
                         break;
 
                     case "chatter.vol.dn":
-                        if (State.PRO)
-                        {
-                            API.Chatter_Vol_Dn(vaProxy);
-                        }
+                        API.Chatter_Vol_Dn(vaProxy);
                         break;
 
                     case "ptt.mode.dial":
-                        if (State.PRO)
-                        {
-                            API.Operate_Dial(vaProxy);
-                        }
+                        API.Operate_Dial(vaProxy);
                         break;
 
                     case "ptt.mode.map.srs":
-                        if (State.PRO)
-                        {
-                            API.SRS_Mapping(vaProxy);
-                        }
+                        API.SRS_Mapping(vaProxy);
                         break;
 
                     case "ptt.mode.prv":
-                        if (State.PRO)
-                        {
-                            API.PTT_Mode_Prv(vaProxy);
-                        }
+                        API.PTT_Mode_Prv(vaProxy);
                         break;
 
                     case "ptt.mode.nxt":
-                        if (State.PRO)
-                        {
-                            API.PTT_Mode_Nxt(vaProxy);
-                        }
+                        API.PTT_Mode_Nxt(vaProxy);
                         break;
 
                     case "ptt.mode.inv":
-                        if (State.PRO)
-                        {
-                            API.PTT_Mode_Inv(vaProxy);
-                        }
+                        API.PTT_Mode_Inv(vaProxy);
                         break;
 
                     case "ptt.mode.norm":
-                        if (State.PRO)
-                        {
-                            API.PTT_Mode_Norm(vaProxy);
-                        }
+                        API.PTT_Mode_Norm(vaProxy);
                         break;
 
                     case "ptt.mode.multi":
-                        if (State.PRO)
-                        {
-                            API.PTT_Mode_Multi(vaProxy);
-                        }
+                        API.PTT_Mode_Multi(vaProxy);
                         break;
 
                     case "ptt.mode.sngl":
-                        if (State.PRO)
-                        {
-                            API.PTT_Mode_Single(vaProxy);
-                        }
+                        API.PTT_Mode_Single(vaProxy);
                         break;
 
                     // --------------------------------------------------------------------------
                     // kneeboard control
 
                     case "kneeboard.tab.log":
-                        if (State.PRO)
-                        {
-                            API.ControlKneeboard(vaProxy, contextinput);
-                        }
+                        API.ControlKneeboard(vaProxy, contextinput);
                         break;
 
                     case "kneeboard.tab.awacs":
-                        if (State.PRO)
-                        {
-                            API.ControlKneeboard(vaProxy, contextinput);
-                        }
+                        API.ControlKneeboard(vaProxy, contextinput);
                         break;
 
                     case "kneeboard.tab.jtac":
-                        if (State.PRO)
-                        {
-                            API.ControlKneeboard(vaProxy, contextinput);
-                        }
+                        API.ControlKneeboard(vaProxy, contextinput);
                         break;
 
                     case "kneeboard.tab.atc":
-                        if (State.PRO)
-                        {
-                            API.ControlKneeboard(vaProxy, contextinput);
-                        }
+                        API.ControlKneeboard(vaProxy, contextinput);
                         break;
 
                     case "kneeboard.tab.tanker":
-                        if (State.PRO)
-                        {
-                            API.ControlKneeboard(vaProxy, contextinput);
-                        }
+                        API.ControlKneeboard(vaProxy, contextinput);
                         break;
 
                     case "kneeboard.tab.aocs":
-                        if (State.PRO)
-                        {
-                            API.ControlKneeboard(vaProxy, contextinput);
-                        }
+                        API.ControlKneeboard(vaProxy, contextinput);
                         break;
 
                     case "kneeboard.tab.flight":
-                        if (State.PRO)
-                        {
-                            API.ControlKneeboard(vaProxy, contextinput);
-                        }
+                        API.ControlKneeboard(vaProxy, contextinput);
                         break;
 
                     case "kneeboard.tab.notes":
-                        if (State.PRO)
-                        {
-                            API.ControlKneeboard(vaProxy, contextinput);
-                        }
+                        API.ControlKneeboard(vaProxy, contextinput);
                         break;
 
                     case "kneeboard.tab.ref":
-                        if (State.PRO)
-                        {
-                            API.ControlKneeboard(vaProxy, contextinput);
-                        }
+                        API.ControlKneeboard(vaProxy, contextinput);
                         break;
 
                     case "kneeboard.tab.all":
-                        if (State.PRO)
-                        {
-                            API.ControlKneeboard(vaProxy, contextinput);
-                        }
+                        API.ControlKneeboard(vaProxy, contextinput);
                         break;
 
                     case "kneeboard.tab.prv":
-                        if (State.PRO)
-                        {
-                            API.ControlKneeboard(vaProxy, contextinput);
-                        }
+                        API.ControlKneeboard(vaProxy, contextinput);
                         break;
 
                     case "kneeboard.tab.nxt":
-                        if (State.PRO)
-                        {
-                            API.ControlKneeboard(vaProxy, contextinput);
-                        }
+                        API.ControlKneeboard(vaProxy, contextinput);
                         break;
 
                     case "kneeboard.opac.up":
-                        if (State.PRO)
-                        {
-                            API.ControlKneeboard(vaProxy, contextinput);
-                        }
+                        API.ControlKneeboard(vaProxy, contextinput);
                         break;
 
                     case "kneeboard.opac.dn":
-                        if (State.PRO)
+                        API.ControlKneeboard(vaProxy, contextinput);
+                        break;
+
+                    // F-4E WSO commands
+                    case "wso.navigation.waypoint":
+                        if (WSOCommandHandler.IsWSO())
                         {
-                            API.ControlKneeboard(vaProxy, contextinput);
+                            WSOCommandHandler.NavigationResumeWaypoint();
                         }
                         break;
 
-                    // --------------------------------------------------------------------------
+                    case "wso.navigation.holdpoint":
+                        if (WSOCommandHandler.IsWSO())
+                        {
+                            WSOCommandHandler.NavigationHoldTurnPoint();
+                        }
+                        break;
+
+                    case "wso.navigation.divert":
+                        if (WSOCommandHandler.IsWSO())
+                        {
+                            WSOCommandHandler.NavigationDivertToWaypoint();
+                        }
+                        break;
+
+                    case "wso.navigation.designate.waypoint":
+                        if (WSOCommandHandler.IsWSO())
+                        {
+                            WSOCommandHandler.NavigationDesignateWaypoint();
+                        }
+                        break;
+
+                    case "wso.navigation.tacan.channel":
+                        if (WSOCommandHandler.IsWSO())
+                        {
+                            WSOCommandHandler.NavigationTuneTACANChannel();
+                        }
+                        break;
+
+                    case "wso.navigation.tacan.station":
+                        if (WSOCommandHandler.IsWSO())
+                        {
+                            WSOCommandHandler.NavigationTuneTACANStation();
+                        }
+                        break;
+
+                    case "wso.radio.setchn":
+                        if (WSOCommandHandler.IsWSO())
+                        {
+                            WSOCommandHandler.RadioSetCommChannel();
+                        }
+                        break;
+
+                    case "wso.radio.setauxchn":
+                        if (WSOCommandHandler.IsWSO())
+                        {
+                            WSOCommandHandler.RadioSetAuxChannel();
+                        }
+                        break;
+
+                    case "wso.radio.tunefreq":
+                        if (WSOCommandHandler.IsWSO())
+                        {
+                            WSOCommandHandler.RadioTuneFrequency();
+                        }
+                        break;
+
+                    case "wso.pavespike.laser":
+                        if (WSOCommandHandler.IsWSO())
+                        {
+                            WSOCommandHandler.PaveSpikeSetLaserCode();
+                        }
+                        break;
+
+                    case "wso.radar.focustarget":
+                        if (WSOCommandHandler.IsWSO())
+                        {
+                            WSOCommandHandler.RadarFocusTarget();
+                        }
+                        break;
+
+                    case "wso.radar.locktarget":
+                        if (WSOCommandHandler.IsWSO())
+                        {
+                            WSOCommandHandler.RadarLockTarget();
+                        }
+                        break;
+
+                    case "wso.fuel.tanker":
+                        if (WSOCommandHandler.IsWSO())
+                        {
+                            WSOCommandHandler.RejoinWithTanker();
+                        }
+                        break;
+
+                    case "wso.cap.time":
+                        if (WSOCommandHandler.IsWSO())
+                        {
+                            WSOCommandHandler.OnCapStationTime();
+                        }
+                        break;
+
+                    case "wso.mod.jesterwheel":
+                        if (WSOCommandHandler.IsWSO())
+                        {
+                            WSOCommandHandler.JesterWheelModProxy();
+                        }
+                        break;
 
                     case "test":
                         API.API_Test(vaProxy);
@@ -515,6 +601,7 @@ namespace VAICOM
                 try
                 {
                     State.activeconfig.RIO_Enabled = false;
+                    State.activeconfig.CarrierSuppressAuto = false;
 
                     if (!State.datawasreset)
                     {
@@ -527,6 +614,7 @@ namespace VAICOM
                     Beacon.Beacon_TimerStop();
                     Extensions.Chatter.AudioTimer.Chatter_TimerStop();
                     Processor.CloseTTSPlaybackStream();
+                    Extensions.Kneeboard.OpenKneeboardBridge.Shutdown();
 
                     AppDomain.CurrentDomain.AssemblyResolve -= Framework.Assemblies.AssemblyResolve;
                     State.Proxy = null;
@@ -538,29 +626,25 @@ namespace VAICOM
 
             public static void VA_ExposeVariables(dynamic vaProxy)
             {
-                if (State.PRO)
+                try
                 {
-                    try
-                    {
-                        vaProxy.SetText("vaicompro.serverdata.currentserver.dcsversion", State.currentstate.dcsversion);
-                        vaProxy.SetText("vaicompro.serverdata.currentserver.theater", State.currentstate.theatre);
+                    vaProxy.SetText("vaicompro.serverdata.currentserver.dcsversion", State.currentstate.dcsversion);
+                    vaProxy.SetText("vaicompro.serverdata.currentserver.theater", State.currentstate.theatre);
 
-                        vaProxy.SetBoolean("vaicompro.serverdata.currentserver.multiplayer", State.currentstate.multiplayer);
-                        vaProxy.SetBoolean("vaicompro.serverdata.currentserver.easycomms", State.currentstate.easycomms);
-                        vaProxy.SetBoolean("vaicompro.serverdata.currentserver.vrmode", State.currentstate.vrmode);
+                    vaProxy.SetBoolean("vaicompro.serverdata.currentserver.multiplayer", State.currentstate.multiplayer);
+                    vaProxy.SetBoolean("vaicompro.serverdata.currentserver.easycomms", State.currentstate.easycomms);
+                    vaProxy.SetBoolean("vaicompro.serverdata.currentserver.vrmode", State.currentstate.vrmode);
 
-                        vaProxy.SetText("vaicompro.playerdata.currentmodule.name", State.currentmodule.Name);
-                        vaProxy.SetText("vaicompro.playerdata.currentmodule.cat", State.currentstate.playerunitcat);
+                    vaProxy.SetText("vaicompro.playerdata.currentmodule.name", State.currentmodule.Name);
+                    vaProxy.SetText("vaicompro.playerdata.currentmodule.cat", State.currentstate.playerunitcat);
 
-                        vaProxy.SetBoolean("vaicompro.serverdata.currentserver.mission", State.currentstate.missiontitle.Substring(0, 100).Length > 100 ? State.currentstate.missiontitle.Substring(0, 100) : State.currentstate.missiontitle);
+                    vaProxy.SetBoolean("vaicompro.serverdata.currentserver.mission", State.currentstate.missiontitle.Substring(0, 100).Length > 100 ? State.currentstate.missiontitle.Substring(0, 100) : State.currentstate.missiontitle);
 
-                    }
-                    catch
-                    {
-                    }
+                }
+                catch
+                {
                 }
             }
-
         }
     }
 }

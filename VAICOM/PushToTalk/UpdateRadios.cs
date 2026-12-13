@@ -1,6 +1,7 @@
-﻿using VAICOM.Products;
+﻿using System.Collections.Generic;
+using System.Linq;
+using VAICOM.Products;
 using VAICOM.Servers;
-using static VAICOM.Extensions.RIO.DeviceActionsLibrary;
 
 namespace VAICOM
 {
@@ -42,18 +43,18 @@ namespace VAICOM
 
                         State.radiocount = 0;
 
-                        // business logic to assign the aircraft radios (TX1-3 + TX5)
+                        // logic to assign the aircraft radios (TX1-3 + TX5)
 
                         bool harrier = State.currentmodule.Equals(DCSmodules.LookupTable["AV-8B"]);
                         bool viper = State.currentstate.id.Contains("F-16");
                         bool tomcat = State.currentstate.id.Contains("F-14");
                         bool strike = State.currentmodule.Equals(DCSmodules.LookupTable["F-15ESE"]);
                         bool viggen = State.currentstate.id.Contains("AJS37");
-                        bool tigerFC = State.currentmodule.Equals(DCSmodules.LookupTable["F-5E_FC"]);
+                        //bool tigerFC = State.currentmodule.Equals(DCSmodules.LookupTable["F-5E_FC"]);
+                        bool fulcrum = State.currentstate.id.Contains("MiG-29");
 
                         foreach (Server.RadioDevice radiounit in State.currentstate.radios)
                         {
-
                             bool harriercomm1 = (harrier && radiounit.deviceid.Equals(2));
                             bool harriercomm2 = (harrier && radiounit.deviceid.Equals(3));
                             bool harrierfm = (harrier & radiounit.displayName.ToLower().Contains("fm"));
@@ -70,7 +71,10 @@ namespace VAICOM
                             bool viggenfr24 = (viggen & radiounit.deviceid.Equals(30));//AM radio in testradio folder //maybe change radiounit.displayname here?
                             bool viggenfr22 = (viggen & radiounit.deviceid.Equals(31));//AM radio in testradio2 folder
 
-                            bool tigerFCcomm1 = (tigerFC && radiounit.deviceid.Equals(22)); //try adding device ID for F-5E flamming cliis radio
+                            bool fulcrum855 = (viper & radiounit.deviceid.Equals(52));
+                            bool fulcrum862 = (viper & radiounit.deviceid.Equals(51));
+
+                            //bool tigerFCcomm1 = (tigerFC && radiounit.deviceid.Equals(22)); //try adding device ID for F-5E flamming cliis radio
 
                             bool deviceallocated = false;
 
@@ -96,7 +100,7 @@ namespace VAICOM
                                 // int is not part of radio count
                             }
 
-                            bool uhfcandidate = tomcat182 || vipervhf || harriercomm2 || strikecomm2 || viggenfr22 || (!viperuhf && !harriercomm1 && !viggenfr24 && (!tomcat && (radiounit.displayName.ToLower().Contains("uhf") || radiounit.AM & !radiounit.displayName.ToLower().Contains("vhf"))));
+                            bool uhfcandidate = tomcat182 || vipervhf || harriercomm2 || strikecomm2 || viggenfr22 || fulcrum855 || (!viperuhf && !harriercomm1 && !viggenfr24 && !fulcrum862 &&(!tomcat && (radiounit.displayName.ToLower().Contains("uhf") || radiounit.AM & !radiounit.displayName.ToLower().Contains("vhf"))));
                             // UHF -> TX2
                             if (!deviceallocated && !allocatedUHF && uhfcandidate)
                             {
@@ -126,7 +130,7 @@ namespace VAICOM
                                 State.radiocount = State.radiocount + 1;
                             }
 
-                            bool amcandidate = tomcat159 || viperuhf || harriercomm1 || strikecomm1 || tigerFCcomm1 || viggenfr24 || (!harrier & radiounit.AM);
+                            bool amcandidate = tomcat159 || viperuhf || harriercomm1 || strikecomm1 || fulcrum862 || viggenfr24 || (!harrier & radiounit.AM);
                             // VHF AM -> TX1 
                             if (!deviceallocated & !allocatedAM & amcandidate)
                             {
@@ -198,7 +202,6 @@ namespace VAICOM
                         //TX6
                         TXNodes.TX6.radios = TXConfigs.SNGL_RADIO_AUX;
                         TXNodes.TX6.enabled = true;
-
                     }
                 }
                 catch
@@ -214,7 +217,11 @@ namespace VAICOM
                     PTT_SetConfigSingle_SRS();
                     return;
                 }
-
+                else if (PTT.IsPTTUseSingleRadioSelection())
+                {
+                    PTT_SetConfigMultiSingle();
+                    return;
+                }
 
                 PTT_SetConfigMulti();
 
@@ -229,28 +236,131 @@ namespace VAICOM
                 {
                     case "TX1":
                         TXNodes.TX1 = new TXNode() { name = "TX1", enabled = true, radios = TXConfigs.ALL_RADIOS_SEL };
+                        State.currentTXnode = TXNodes.TX1;
                         break;
                     case "TX2":
                         TXNodes.TX2 = new TXNode() { name = "TX2", enabled = true, radios = TXConfigs.ALL_RADIOS_SEL };
+                        State.currentTXnode = TXNodes.TX2;
                         break;
                     case "TX3":
                         TXNodes.TX3 = new TXNode() { name = "TX3", enabled = true, radios = TXConfigs.ALL_RADIOS_SEL };
+                        State.currentTXnode = TXNodes.TX3;
                         break;
                     case "TX4":
                         TXNodes.TX4 = new TXNode() { name = "TX4", enabled = true, radios = TXConfigs.ALL_RADIOS_SEL };
+                        State.currentTXnode = TXNodes.TX4;
                         break;
                     case "TX5":
                         TXNodes.TX5 = new TXNode() { name = "TX5", enabled = true, radios = TXConfigs.ALL_RADIOS_SEL };
+                        State.currentTXnode = TXNodes.TX5;
                         break;
                     case "TX6":
                         TXNodes.TX6 = new TXNode() { name = "TX6", enabled = true, radios = TXConfigs.ALL_RADIOS_SEL };
+                        State.currentTXnode = TXNodes.TX6;
                         break;
                     default:
                         TXNodes.TX1 = new TXNode() { name = "TX1", enabled = true, radios = TXConfigs.ALL_RADIOS_SEL };
+                        State.currentTXnode = TXNodes.TX1;
                         break;
                 }
             }
 
+            public static void PTT_SetConfigMultiSingle()
+            {
+                TXNodes.TX1.enabled = false;
+                TXNodes.TX2.enabled = false;
+                TXNodes.TX3.enabled = false;
+                TXNodes.TX4.enabled = false;
+                TXNodes.TX5.enabled = false;
+                TXNodes.TX6.enabled = false;
+
+                // Filter the list of all radios and locate the currently selected one.
+                // Should be a list of one radio entry after filter so get the first entry.
+                Server.RadioDevice selectedRadio = State.currentstate.radios
+                    .Where(radio => radio.isselected)
+                    .First();
+
+                RadioDevices.SEL.deviceid = selectedRadio.deviceid;
+                RadioDevices.SEL.isavailable = selectedRadio.isavailable;
+                RadioDevices.SEL.intercom = selectedRadio.intercom;
+                RadioDevices.SEL.AM = selectedRadio.AM;
+                RadioDevices.SEL.FM = selectedRadio.FM;
+                RadioDevices.SEL.on = selectedRadio.on;
+                RadioDevices.SEL.frequency = selectedRadio.frequency.ToString();
+                RadioDevices.SEL.modulation = selectedRadio.modulation;
+                if (selectedRadio.displayName.Length > 16)
+                {
+                    RadioDevices.SEL.name = selectedRadio.displayName.Substring(selectedRadio.displayName.Length - 16, 16);
+                }
+                else
+                {
+                    RadioDevices.SEL.name = selectedRadio.displayName;
+                }
+
+                List<RadioDevice> radios = new List<RadioDevice>() { RadioDevices.SEL };
+                State.radiocount = State.currentstate.radios.Count - 1;
+
+                // Filter the list of all radios to get the intercom and set TX5 if one exists.
+                // This is to handle modules which have multiple radios that can be single selected,
+                // and also an intercom, e.g. the AH-64D
+                Server.RadioDevice intercom = State.currentstate.radios.FirstOrDefault(radio => radio.intercom);
+                if (intercom != null)
+                {
+                    TXNodes.TX5.enabled = true;
+                    TXNodes.TX5.number = intercom.deviceid;
+                    TXNodes.TX5.radios = TXConfigs.SNGL_RADIO_INT;
+
+                    RadioDevices.INT.isavailable = intercom.isavailable;
+                    RadioDevices.INT.deviceid = intercom.deviceid;
+                    RadioDevices.INT.name = intercom.displayName;
+                    RadioDevices.INT.intercom = intercom.intercom;
+                    RadioDevices.INT.AM = intercom.AM;
+                    RadioDevices.INT.FM = intercom.FM;
+                    RadioDevices.INT.on = intercom.on;
+                    RadioDevices.INT.frequency = intercom.frequency.ToString();
+                    RadioDevices.INT.modulation = intercom.modulation;
+                }
+
+                TXNode singleTXNode;
+                switch (State.activeconfig.SingleHotkey)
+                {
+                    case "TX1":
+                        TXNodes.TX1 = new TXNode() { name = "TX1", enabled = true, radios = radios };
+                        singleTXNode = TXNodes.TX1;
+                        break;
+                    case "TX2":
+                        TXNodes.TX2 = new TXNode() { name = "TX2", enabled = true, radios = radios };
+                        singleTXNode = TXNodes.TX2;
+                        break;
+                    case "TX3":
+                        TXNodes.TX3 = new TXNode() { name = "TX3", enabled = true, radios = radios };
+                        singleTXNode = TXNodes.TX3;
+                        break;
+                    case "TX4":
+                        TXNodes.TX4 = new TXNode() { name = "TX4", enabled = true, radios = radios };
+                        singleTXNode = TXNodes.TX4;
+                        break;
+                    case "TX5":
+                        TXNodes.TX5 = new TXNode() { name = "TX5", enabled = true, radios = radios };
+                        singleTXNode = TXNodes.TX5;
+                        break;
+                    case "TX6":
+                        TXNodes.TX6 = new TXNode() { name = "TX6", enabled = true, radios = radios };
+                        singleTXNode = TXNodes.TX6;
+                        break;
+                    default:
+                        TXNodes.TX1 = new TXNode() { name = "TX1", enabled = true, radios = TXConfigs.ALL_RADIOS_SEL };
+                        singleTXNode = TXNodes.TX1;
+                        break;
+                }
+
+                // If there is no intercom or the current TX node is not TX5 then assign the selected radio TX node based on
+                // the single selection configuration, otherwise keep the current TX node as TX5 (intercom).
+                if (intercom == null || !State.currentTXnode.Equals(TXNodes.TX5))
+                {
+                    State.currentTXnode = singleTXNode;
+                }
+            }
         }
     }
 }

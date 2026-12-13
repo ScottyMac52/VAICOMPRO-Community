@@ -218,7 +218,7 @@
     <value>..\resources\images\sidetitle-reset.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="VAICOM_PRO_for_DCS_World" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\Files\VAICOM PRO for DCS World.vap;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
+    <value>..\Resources\Files\VAICOM PRO for DCS World.vap;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="EULA" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\resources\files\eula.txt;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
@@ -239,7 +239,10 @@
     <value>..\resources\audio\ui\stereo 44khz 16bit -26db\ui radio noise.wav;System.IO.MemoryStream, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="Exportmatch" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\resources\files\exportmatch.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
+    <value>..\Resources\Files\Exportmatch.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
+  </data>
+  <data name="ICAOOverrides_lua" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Files\ICAOOverrides.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
   </data>
   <data name="Button_TX1_IN" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\resources\images\button_tx1_in.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
@@ -433,14 +436,14 @@
   <data name="UI_2511_BG_Reset" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\resources\images\ui_2511_bg_reset.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="Append_Core_Export" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\resources\files\append.core.export.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
-  </data>
   <data name="Append_Core_gameMessages" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\resources\files\append.core.gamemessages.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
   </data>
   <data name="Append_Core_RadioCommandDialogsPanel" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\resources\files\append.core.radiocommanddialogspanel.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
+  </data>
+  <data name="Append_Core_ATC" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\resources\files\append.core.atc.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
   </data>
   <data name="Append_Core_speech" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\resources\files\append.core.speech.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
@@ -448,17 +451,20 @@
   <data name="Append_Core_TabSheetBar" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\resources\files\append.core.tabsheetbar.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
   </data>
-  <data name="Append_Core_VAICOMPRO_export" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\resources\files\append.core.vaicompro.export.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
-  </data>
   <data name="Append_F14_JesterAI_Page" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\resources\files\append.f14.jesterai_page.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
+  </data>
+  <data name="Append_F14_proxy_device" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\resources\files\append.f14.proxy_device.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
   </data>
   <data name="Append_ReplaceString_F14_JesterAI_Page" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\resources\files\append.replacestring.f14.jesterai_page.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
   </data>
   <data name="Orig_Core_Export" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\resources\files\orig.core.export.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
+  </data>
+  <data name="Orig_Core_ATC" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\resources\files\orig.core.atc.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
   </data>
   <data name="Orig_Core_RadioCommandDialogsPanel" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\resources\files\orig.core.radiocommanddialogspanel.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
@@ -474,6 +480,9 @@
   </data>
   <data name="Orig_F14_JesterAI_Page" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\resources\files\orig.f14.jesterai_page.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
+  </data>
+  <data name="Orig_F14_proxy_device" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\resources\files\orig.f14.proxy_device.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
   </data>
   <data name="Orig_ReplaceString_F14_JesterAI_Page" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\resources\files\orig.replacestring.f14.jesterai_page.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
@@ -517,11 +526,29 @@
   <data name="UI_Notify" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\resources\audio\ui\stereo 44khz 16bit -26db\ui notify.wav;System.IO.MemoryStream, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
-  <data name="Append_F14_JesterInit" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\resources\files\append.f14.jesterinit.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
+  <data name="Append_F4E_Jester_Interface" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\resources\files\append.f4e.jester.interface.js;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
   </data>
-  <data name="Orig_F14_JesterInit" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\resources\files\orig.f14.jesterinit.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
+  <data name="Orig_F4E_Jester_Interface" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\resources\files\orig.f4e.jester.interface.js;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
+  </data>
+  <data name="Append_F4E_Jester_Dialog_Interface" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\resources\files\append.f4e.jester.dialog.interface.js;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
+  </data>
+  <data name="Orig_F4E_Jester_Dialog_Interface" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\resources\files\orig.f4e.jester.dialog.interface.js;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
+  </data>
+  <data name="Append_F4E_Jester_Renderer" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\resources\files\append.f4e.jester.renderer.js;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
+  </data>
+  <data name="Orig_F4E_Jester_Renderer" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\resources\files\orig.f4e.jester.renderer.js;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
+  </data>
+  <data name="Append_F4E_Jester_VaicomMods" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\resources\files\append.f4e.jester.vaicommods.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
+  </data>
+  <data name="Append_F4E_Jester_VaicomModsInit" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\resources\files\append.f4e.jester.vaicommodsinit.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
   </data>
   <data name="VAICOMPRO" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\resources\files\vaicompro.exe;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
@@ -603,5 +630,44 @@
   </data>
   <data name="Orig_Terrain_Kola_radio" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\Files\Orig.Terrain.Kola.radio.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
+  </data>
+  <data name="Append_Core_VAICOMPRO_export" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Files\Append.Core.VAICOMPRO.export.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
+  </data>
+  <data name="Append_Core_Export" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Files\Append.Core.Export.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
+  </data>
+  <data name="LegacyExportmatch" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Files\LegacyExportmatch.lua;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
+  </data>
+  <data name="VAICOM_F-4E_WSO" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Files\VAICOM F-4E WSO.vap;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="VAICOM_F-14_Update" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Files\VAICOM F-14 Update.vap;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="OKB_Out_CSS" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Extensions\Kneeboard\OKB\css\OKB.css;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
+  </data>
+  <data name="OKB_Out_JS_01_Core" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Extensions\Kneeboard\OKB\js\okb-01-core.js;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
+  </data>
+  <data name="OKB_Out_JS_02_Data_Map" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Extensions\Kneeboard\OKB\js\okb-02-data-map.js;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
+  </data>
+  <data name="OKB_Out_JS_03_FlightPlan" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Extensions\Kneeboard\OKB\js\okb-03-flightplan.js;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
+  </data>
+  <data name="OKB_Out_JS_04_SaMap" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Extensions\Kneeboard\OKB\js\okb-04-samap.js;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
+  </data>
+  <data name="OKB_Out_JS_05_Bootstrap" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Extensions\Kneeboard\OKB\js\okb-05-bootstrap.js;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
+  </data>
+  <data name="OKB_SamThreatRanges_JSON" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Extensions\Kneeboard\OKB\assets\OKB-SamThreatRanges.json;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
+  </data>
+    <data name="OKB_Out_Index_HTML" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Extensions\Kneeboard\OKB\OKB.html;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
   </data>
 </root>

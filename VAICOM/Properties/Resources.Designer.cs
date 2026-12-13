@@ -19,7 +19,7 @@ namespace VAICOM.Properties {
     // class via a tool like ResGen or Visual Studio.
     // To add or remove a member, edit your .ResX file then rerun ResGen
     // with the /str option, or rebuild your VS project.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "17.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     public class Resources {
@@ -92,22 +92,37 @@ namespace VAICOM.Properties {
         
         /// <summary>
         ///   Looks up a localized string similar to -- VAICOM PRO server-side script
+        ///-- ATC.lua (append)
+        ///-- https://github.com/Penecruz/VAICOM-Community.
+        /// </summary>
+        public static string Append_Core_ATC {
+            get {
+                return ResourceManager.GetString("Append_Core_ATC", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to -- VAICOM PRO server-side script
         ///-- common.lua (append)
         ///-- www.vaicompro.com
         ///
         ///function make(self, message)
-        ///	
+        ///
         ///	local role = self:findRole(message.event)
         ///	base.assert(role ~= nil)
+        ///	
         ///	local roleData = role
+        ///	
+        ///	--Country
         ///	local country = getCountry(message)
+        ///	base.print(&apos;make: country: &apos;, country)
+        ///
+        ///	--Module &amp; language
         ///	local messageModuleName = nil
         ///	local messageLanguage = nil
         ///	local module = getModuleName(message)
-        ///	local desiredLanguage = languageByCountry[country]
-        ///	if 	module ~= nil and
-        ///		roleData.modules ~= nil then
-        ///		local messageModuleAndLanguage = 	getMessageModuleA [rest of string was truncated]&quot;;.
+        ///	--base.print(&apos;make: module name: &apos;, module)
+        ///	local desiredLanguage = languageB [rest of string was truncated]&quot;;.
         /// </summary>
         public static string Append_Core_common {
             get {
@@ -116,7 +131,17 @@ namespace VAICOM.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to local vaicomlfs = require(&apos;lfs&apos;); dofile(vaicomlfs.writedir()..[[Scripts\VAICOMPRO\VAICOMPRO.export.lua]]).
+        ///   Looks up a localized string similar to --[[ VAICOM BEGIN EXPORT BLOCK ]]
+        ///-- Load VAICOMPRO Export Script Safely
+        ///local lfs_status, lfs = pcall(require, &apos;lfs&apos;)
+        ///if lfs_status and lfs and type(lfs.writedir) == &quot;function&quot; then
+        ///    local exportPath = lfs.writedir() .. [[Scripts\VAICOMPRO\VAICOMPRO.export.lua]]
+        ///    local export_status, err = pcall(dofile, exportPath)
+        ///    if not export_status then
+        ///        log.write(&quot;VAICOM&quot;, log.ERROR, &quot;Failed to execute VAICOMPRO.export.lua: &quot; .. tostring(err))
+        ///    end
+        ///else
+        ///    log.write(&quot;VAICOM&quot;, log.ERROR,  [rest of string was truncated]&quot;;.
         /// </summary>
         public static string Append_Core_Export {
             get {
@@ -172,19 +197,17 @@ namespace VAICOM.Properties {
         ///-- www.vaicompro.com
         ///
         ///function make(message)
-        ///	if message.type == base.Message.type.TYPE_MORZE then
-        ///		return p.morze(message.string, message.parameters.type)
-        ///	else
-        ///		base.assert(message.sender ~= nil)
-        ///		local country = getCountry(message)
-        ///		local stateProtocol = nil
-        ///		if country then
-        ///			stateProtocol = protocolByCountry[country] or defaultProtocol
-        ///		else
-        ///			stateProtocol = &apos;common&apos;
-        ///		end	
-        ///		local protocol = protocols[stateProtocol]
-        ///		ba [rest of string was truncated]&quot;;.
+        ///    -- Handle Morse code messages separately
+        ///    if message.type == base.Message.type.TYPE_MORZE then
+        ///        return p.morze(message.string, message.parameters.type)
+        ///    end
+        ///
+        ///    -- Sanity check: ensure sender exists
+        ///    base.assert(message.sender ~= nil)
+        ///
+        ///    -- Determine speech protocol based on sender&apos;s country
+        ///    local country = getCountry(message)
+        ///    local stateProtocol = protocolByCoun [rest of string was truncated]&quot;;.
         /// </summary>
         public static string Append_Core_speech {
             get {
@@ -198,21 +221,20 @@ namespace VAICOM.Properties {
         ///-- www.vaicompro.com
         ///
         ///function construct(self)
-        ///	self.skin = {
-        ///		container = {},
-        ///		item = Skin.staticSkin(),
-        ///		selectedItem = Skin.staticSkin(),
-        ///		arrows = Skin.staticSkin(),
-        ///		spacing = 0,        
-        ///	}
+        ///    -- === UI Skin Definition ===
+        ///    self.skin = {
+        ///        container     = {},
+        ///        item          = Skin.staticSkin(),
+        ///        selectedItem  = Skin.staticSkin(),
+        ///        arrows        = Skin.staticSkin(),
+        ///        spacing       = 0
+        ///    }
         ///
-        ///    self.window = Window.new(0,0,1280,30)
+        ///    -- === Window Setup ===
+        ///    self.window = Window.new(0, 0, 1280, 30)
         ///    self.window:setHasCursor(false)
         ///    self.window:setVisible(false)
-        ///    
-        ///	self.container = Panel.new()
-        ///	self.container:setSkin(self.skin.container)
-        ///	local x, y, width, height = self.conta [rest of string was truncated]&quot;;.
+        ///        /// [rest of string was truncated]&quot;;.
         /// </summary>
         public static string Append_Core_TabSheetBar {
             get {
@@ -221,31 +243,25 @@ namespace VAICOM.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to -- VAICOM PRO server-side script
-        ///-- VAICOMPRO.export.lua
-        ///-- www.vaicompro.com
+        ///   Looks up a localized string similar to -- VAICOM PRO server-side script (Optimized Version)
+        ///-- Original: VAICOMPRO.export.lua
+        ///-- Vaicom Discord at https://discord.gg/7c22BHNSCS 
         ///
-        ///package.path  = package.path..&quot;;.\\LuaSocket\\?.lua;&quot;
+        ///package.path  = package.path..&quot;;.\\LuaSocket\\?.lua;&quot; -- use windows path format for LuaSocket due to some picky systems
         ///package.cpath = package.cpath..&quot;;.\\LuaSocket\\?.dll;&quot;
         ///
         ///local socket = require(&quot;socket&quot;)
+        ///local base = _G
         ///
-        ///local purge
+        ///-- Debugging
+        ///local DEBUG = false
+        ///local function log(msg)
+        ///    if DEBUG then
+        ///        base.print(&quot;[VAICOM] &quot; .. msg)
+        ///    end
+        ///end
         ///
-        ///vaicom = {}
-        ///
-        ///vaicom.config = {
-        ///
-        ///		sendtoradio =		{ -- do not edit
-        ///							address	= &quot;127.0.0.1&quot;,
-        ///							port	= 33334,
-        ///							timeout = 0,
-        ///							},
-        ///							
-        ///		receivefromclient =	{ -- do not edit
-        ///							address	= &quot;*&quot;,
-        ///							port	= 33491,
-        ///							timeout  [rest of string was truncated]&quot;;.
+        /// [rest of string was truncated]&quot;;.
         /// </summary>
         public static string Append_Core_VAICOMPRO_export {
             get {
@@ -308,6 +324,89 @@ namespace VAICOM.Properties {
         public static string Append_F14_JesterInit {
             get {
                 return ResourceManager.GetString("Append_F14_JesterInit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to // VAICOM server-side script
+        ///// Jester 2.0 interface.js
+        ///
+        ///// WebSocket connection to VAICOM
+        ///let socket;
+        ///
+        ///// Create WebSocket connection and event listeners.
+        ///function openSocketConnection() {
+        ///	// Don&apos;t reconnect if we already have an open connection, or are
+        ///	// already attempting to open a new one.
+        ///	if (isSocketOpen() || isSocketConnecting()) {
+        ///		return;
+        ///	}
+        ///
+        ///	socket = new WebSocket(&quot;ws://127.0.0.1:33495/vaicom/wso/&quot;);
+        ///
+        ///	// Connection opened
+        ///	socket.addEventListener(&quot;open&quot;, (event) =&gt; {
+        ///		soc [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string Append_F4E_Jester_Interface {
+            get {
+                return ResourceManager.GetString("Append_F4E_Jester_Interface", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to // VAICOM server-side script
+        ///// Jester 2.0 Dialog interface.js
+        ///
+        ///// WebSocket connection to VAICOM
+        ///let socket;
+        ///
+        ///// Create WebSocket connection and event listeners.
+        ///function openSocketConnection() {
+        ///	// Don&apos;t reconnect if we already have an open connection, or are
+        ///	// already attempting to open a new one.
+        ///	if (isSocketOpen() || isSocketConnecting()) {
+        ///		return;
+        ///	}
+        ///
+        ///	socket = new WebSocket(&quot;ws://127.0.0.1:33496/vaicom/wso/&quot;);
+        ///
+        ///	// Connection opened
+        ///	socket.addEventListener(&quot;open&quot;, (event) =&gt; {
+        ///		soc [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string Append_F4E_Jester_Dialog_Interface
+        {
+            get
+            {
+                return ResourceManager.GetString("Append_F4E_Jester_Dialog_Interface", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to /*
+        /// * Copyright 2023 Heatblur Simulations. All rights reserved.
+        /// * Apended by Vaicom
+        /// */
+        ///
+        ///const font = new FontFaceObserver(&quot;Coda&quot;, {})
+        ///font.load().then(function () {
+        ///    document.documentElement.className += &quot; fonts-loaded&quot;
+        ///
+        ///    const circles = render_objects.action_circles.circles
+        ///    for (const i in circles) {
+        ///        circles[i].symbol.updateText()
+        ///    }
+        ///})
+        ///
+        ///const action_circle_ring_border = 4
+        ///const action_circle_ring_radius = 32
+        ///const dialog_wheel_ring_border = 2
+        ///const dialog_wheel_rin [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string Append_F4E_Jester_Renderer {
+            get {
+                return ResourceManager.GetString("Append_F4E_Jester_Renderer", resourceCulture);
             }
         }
         
@@ -375,14 +474,7 @@ namespace VAICOM.Properties {
         ///	devices = {}
         ///end
         ///
-        ///devices[&quot;VAICOMPRO&quot;] = VAICOM_id
-        ///
-        ///
-        ///
-        ///
-        ///
-        ///
-        ///.
+        ///devices[&quot;VAICOMPRO&quot;] = VAICOM_id.
         /// </summary>
         public static string Append_Kneeboard_declare_VAICOMPRO_device {
             get {
@@ -489,20 +581,16 @@ namespace VAICOM.Properties {
         ///local gettext = require(&quot;i_18n&quot;)
         ///local       _ = gettext.translate
         ///
-        ///--WORLD RADIO -- Appended by VaicomPro
+        ///--WORLD RADIO Appended by VAICOM
         ///
         ///radioTableFormat = 3
         ///radio = {
         ///	{
+        ///		-- BAS100
         ///		radioId = &apos;airfield4_0&apos;;
         ///		role = {&quot;ground&quot;, &quot;tower&quot;, &quot;approach&quot;};
         ///		callsign = {{[&quot;common&quot;] = {_(&quot;BAS100&quot;), &quot;BAS100&quot;}}};
-        ///		frequency = {[UHF] = {MODULATIONTYPE_AM, 257100000.000000}};
-        ///		sceneObjects = {&apos;t:6021123&apos;};
-        ///	};
-        ///	{
-        ///		radioId = &apos;EFIV_Ivalo1&apos;;
-        ///		role = {&quot;ground [rest of string was truncated]&quot;;.
+        ///		frequency = {[HF] = {MODULATIONTYPE_AM, 4300000.000000}, [UHF] = {MODULATIONTYPE_AM, 257100000.000000}, [VHF_HI] = {MODULAT [rest of string was truncated]&quot;;.
         /// </summary>
         public static string Append_Terrain_Kola_radio {
             get {
@@ -517,16 +605,16 @@ namespace VAICOM.Properties {
         ///local gettext = require(&quot;i_18n&quot;)
         ///local       _ = gettext.translate
         ///
-        ///--WORLD RADIO -- Appended by VaicomPro
+        ///--WORLD RADIO -- Appended by VAICOM
         ///
         ///radioTableFormat = 3
         ///radio = {
         ///	{
         ///		radioId = &apos;airfield6_0&apos;;
         ///		role = {&quot;ground&quot;, &quot;tower&quot;, &quot;approach&quot;};
-        ///		callsign = {{[&quot;common&quot;] = {_(&quot;Boulderñity&quot;), &quot;Boulderñity&quot;}}};
+        ///		callsign = {{[&quot;common&quot;] = {_(&quot;BoulderCity&quot;), &quot;BoulderCity&quot;}}};
         ///		frequency = {[UHF] = {MODULATIONTYPE_AM, 250100000.000000}, [VHF_HI] = {MODULATIONTYPE_AM, 118050000.000000}};
-        ///		sceneObjects = {&apos;t:48 [rest of string was truncated]&quot;;.
+        ///		sceneObje [rest of string was truncated]&quot;;.
         /// </summary>
         public static string Append_Terrain_Nevada_Radio {
             get {
@@ -541,7 +629,7 @@ namespace VAICOM.Properties {
         ///local gettext = require(&quot;i_18n&quot;)
         ///local       _ = gettext.translate
         ///
-        ///--WORLD RADIO -- Appended by VaicomPro
+        ///--WORLD RADIO -- Appended by VAICOM
         ///
         ///radioTableFormat = 3
         ///radio = {
@@ -554,15 +642,25 @@ namespace VAICOM.Properties {
         ///	};
         ///	{
         ///		radioId = &apos;airfield1_0&apos;;
-        ///		role = {&quot;ground&quot;, &quot;tower&quot;, &quot;approach&quot;};
-        ///		cal [rest of string was truncated]&quot;;.
+        ///		role = {&quot;ground&quot;, &quot;tower&quot;, &quot;a [rest of string was truncated]&quot;;.
         /// </summary>
         public static string Append_Terrain_Siani_radio {
             get {
                 return ResourceManager.GetString("Append_Terrain_Siani_radio", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Index html page for OpenKneeboard (OKB) Out.
+        /// </summary>
+        public static string OKB_Out_Index_HTML
+        {
+            get
+            {
+                return ResourceManager.GetString("OKB_Out_Index_HTML", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized resource of type System.Byte[].
         /// </summary>
@@ -777,7 +875,8 @@ namespace VAICOM.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to base = _G
+        ///   Looks up a localized string similar to -- Get Argument name and data
+        ///base = _G
         ///
         ///local dev = 38
         ///local arg = 3676
@@ -790,15 +889,14 @@ namespace VAICOM.Properties {
         ///
         ///
         ///
-        ///
+        ///-- Get iCommands dumpfile
         ///base = _G
         ///local lfs = require(&quot;lfs&quot;)
         ///local io = require(&quot;io&quot;)
         ///dumpfile = io.open(lfs.writedir()..&quot;crawl-x.csv&quot;, &quot;w&quot;)
         ///
         ///if dumpfile then
-        ///listtables = function (offset, maxdepth, tablename, filtertype)
-        ///if base.type(tablename) == &quot;tab [rest of string was truncated]&quot;;.
+        ///listtables = function (offset, maxdepth, [rest of string was truncated]&quot;;.
         /// </summary>
         public static string Debug_code {
             get {
@@ -861,17 +959,20 @@ namespace VAICOM.Properties {
         ///{
         ///	installed	 = true,
         ///	dirName		 = current_mod_path,
-        ///	binaries	 = {&apos;VAICOMPRO.dll&apos;},
         ///
         ///	displayName	 = &quot;VAICOM PRO&quot;,
         ///	shortName	 = &quot;VAICOM PRO&quot;,
         ///	fileMenuName = &quot;VAICOM PRO&quot;,
         ///
-        ///	version		 = &quot;2.9.4&quot;,
+        ///	version		 = &quot;3.0.2&quot;,
         ///	state		 = &quot;installed&quot;, 	
         ///	developerName= &quot;VAICOM Community&quot;,
         ///	info		 = _(&quot;VAICOM PRO Community Edition is a voice communications interface plugin for VoiceAttack, enabling true-to-life radio communications with all AI units in the mission.&quot;),
-        ///        /// [rest of string was truncated]&quot;;.
+        ///
+        ///	Skins	=
+        ///	{
+        ///		{
+        ///			name	= &quot;VA [rest of string was truncated]&quot;;.
         /// </summary>
         public static string entry {
             get {
@@ -883,14 +984,14 @@ namespace VAICOM.Properties {
         ///   Looks up a localized string similar to ---------------------------
         ///MIT License
         ///
-        ///Copyright (c) 2022 VAICOM PRO Community Edition
+        ///Copyright (c) 2022 VAICOM Community Edition
         ///
         ///Permission is hereby granted, free of charge, to any person obtaining a copy
         ///of this software and associated documentation files (the &quot;Software&quot;), to deal
         ///in the Software without restriction, including without limitation the rights
         ///to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
         ///copies of the Software, and to permit persons to whom the Software is
-        ///furnished to do so, subject to the f [rest of string was truncated]&quot;;.
+        ///furnished to do so, subject to the follo [rest of string was truncated]&quot;;.
         /// </summary>
         public static string EULA {
             get {
@@ -899,7 +1000,17 @@ namespace VAICOM.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to local vaicomlfs = require(&apos;lfs&apos;); dofile(vaicomlfs.writedir()..[[Scripts\VAICOMPRO\VAICOMPRO.export.lua]]).
+        ///   Looks up a localized string similar to --[[ VAICOM BEGIN EXPORT BLOCK ]]
+        ///-- Load VAICOMPRO Export Script Safely
+        ///local lfs_status, lfs = pcall(require, &apos;lfs&apos;)
+        ///if lfs_status and lfs and type(lfs.writedir) == &quot;function&quot; then
+        ///    local exportPath = lfs.writedir() .. [[Scripts\VAICOMPRO\VAICOMPRO.export.lua]]
+        ///    local export_status, err = pcall(dofile, exportPath)
+        ///    if not export_status then
+        ///        log.write(&quot;VAICOM&quot;, log.ERROR, &quot;Failed to execute VAICOMPRO.export.lua: &quot; .. tostring(err))
+        ///    end
+        ///else
+        ///    log.write(&quot;VAICOM&quot;, log.ERROR,  [rest of string was truncated]&quot;;.
         /// </summary>
         public static string Exportmatch {
             get {
@@ -944,6 +1055,31 @@ namespace VAICOM.Properties {
             get {
                 object obj = ResourceManager.GetObject("Hotmic_ON", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to -- VAICOM ICAO override table
+        ///--
+        ///-- Purpose:
+        ///--   Provide per-terrain ATC name/callsign -&gt; ICAO designator mappings for ATC unit and METAR output.
+        ///--
+        ///-- Runtime location expected by DCS Lua:
+        ///--   Saved Games\DCS\Scripts\VAICOMPRO\ICAOOverrides.lua
+        ///--   (or Saved Games\DCS.openbeta\Scripts\VAICOMPRO\ICAOOverrides.lua)
+        ///--
+        ///-- Key normalization in runtime lookup:
+        ///--   - Uppercase
+        ///--   - &apos;_&apos; &apos;-&apos; &apos;/&apos; &apos;.&apos; &apos;,&apos; &apos;(&apos; &apos;)&apos; =&gt; spaces
+        ///--   - repeated spaces collapsed
+        ///--
+        ///-- Example:
+        ///--   [&quot;caucasus&quot;] = {
+        ///-- [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string ICAOOverrides_lua {
+            get {
+                return ResourceManager.GetString("ICAOOverrides_lua", resourceCulture);
             }
         }
         
@@ -1004,6 +1140,15 @@ namespace VAICOM.Properties {
             get {
                 object obj = ResourceManager.GetObject("icon_select", resourceCulture);
                 return ((byte[])(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to local vaicomlfs = require(&apos;lfs&apos;); dofile(vaicomlfs.writedir()..[[Scripts\\VAICOMPRO\\VAICOMPRO.export.lua]]).
+        /// </summary>
+        public static string LegacyExportmatch {
+            get {
+                return ResourceManager.GetString("LegacyExportmatch", resourceCulture);
             }
         }
         
@@ -1142,7 +1287,6 @@ namespace VAICOM.Properties {
         ///{
         ///	VAICOM_TITLE		= &apos;$HEADER$&apos;,
         ///	VAICOM_VERSION		= &apos;$VERSION$&apos;,
-        ///	VAICOM_LICENSE		= &apos;$LICENSE$&apos;,
         ///
         ///	VAICOM_DLLPLUGIN	= &apos;$DLLPLUGIN$&apos;,
         ///	VAICOM_DLLCHATTER	= &apos;$DLLCHATTER$&apos;,
@@ -1270,6 +1414,15 @@ namespace VAICOM.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to local mainMenuPos, parameters = ...
+        /// </summary>
+        public static string Orig_Core_ATC {
+            get {
+                return ResourceManager.GetString("Orig_Core_ATC", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to --Speech construction module
         ///
         ///local base = _G
@@ -1396,6 +1549,90 @@ namespace VAICOM.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /*
+        /// * Copyright 2023 Heatblur Simulations. All rights reserved.
+        /// *
+        /// */
+        ///
+        ///function hb_send_proxy(category, action, value = &quot;&quot;) {
+        ///	if (value === undefined || value === null) {
+        ///		value = &quot;&quot;;
+        ///	}
+        ///
+        ///	if (typeof window.edQuery === &quot;function&quot;) {
+        ///		window.edQuery({
+        ///			request: `${category}|${action}|${value}`,
+        ///			persistent: false,
+        ///			onSuccess: function (response) {
+        ///			},
+        ///			onFailure: function (error_code, error_message) {
+        ///			}
+        ///		});
+        ///	} else {
+        ///		console.log(category + &quot;:&quot; + action + &quot;:&quot; + value); [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string Orig_F4E_Jester_Interface {
+            get {
+                return ResourceManager.GetString("Orig_F4E_Jester_Interface", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to /*
+        /// * Copyright 2023 Heatblur Simulations. All rights reserved.
+        /// *
+        /// */
+        ///
+        ///function hb_send_proxy(action, command) {
+        ///	if (typeof window.edQuery === &quot;function&quot;) {
+        ///		window.edQuery({
+        ///			request: `${action}|${command}`,
+        ///			persistent: false,
+        ///			onSuccess: function (response) {
+        ///			},
+        ///			onFailure: function (error_code, error_message) {
+        ///			}
+        ///		});
+        ///	} else {
+        ///		console.log(action + &quot;:&quot; + command); [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string Orig_F4E_Jester_Dialog_Interface
+        {
+            get
+            {
+                return ResourceManager.GetString("Orig_F4E_Jester_Dialog_Interface", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to /*
+        /// * Copyright 2023 Heatblur Simulations. All rights reserved.
+        /// *
+        /// */
+        ///
+        ///const font = new FontFaceObserver(&quot;Coda&quot;, {})
+        ///font.load().then(function () {
+        ///    document.documentElement.className += &quot; fonts-loaded&quot;
+        ///
+        ///    const circles = render_objects.action_circles.circles
+        ///    for (const i in circles) {
+        ///        circles[i].symbol.updateText()
+        ///    }
+        ///})
+        ///
+        ///const action_circle_ring_border = 4
+        ///const action_circle_ring_radius = 32
+        ///const dialog_wheel_ring_border = 2
+        ///const dialog_wheel_ring_radius = 61
+        ///con [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string Orig_F4E_Jester_Renderer {
+            get {
+                return ResourceManager.GetString("Orig_F4E_Jester_Renderer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to dofile(LockOn_Options.common_script_path..&quot;devices_defs.lua&quot;)
         ///dofile(LockOn_Options.common_script_path..&quot;ViewportHandling.lua&quot;)
         ///
@@ -1435,16 +1672,11 @@ namespace VAICOM.Properties {
         ///radioTableFormat = 3
         ///radio = {
         ///	{
+        ///		-- BAS100
         ///		radioId = &apos;airfield4_0&apos;;
         ///		role = {&quot;ground&quot;, &quot;tower&quot;, &quot;approach&quot;};
         ///		callsign = {{[&quot;common&quot;] = {_(&quot;BAS100&quot;), &quot;BAS100&quot;}}};
-        ///		frequency = {[UHF] = {MODULATIONTYPE_AM, 257100000.000000}};
-        ///		sceneObjects = {&apos;t:6021123&apos;};
-        ///	};
-        ///	{
-        ///		radioId = &apos;EFIV_Ivalo1&apos;;
-        ///		role = {&quot;ground&quot;, &quot;tower&quot;, &quot;approach&quot;};
-        /// [rest of string was truncated]&quot;;.
+        ///		frequency = {[HF] = {MODULATIONTYPE_AM, 4300000.000000}, [UHF] = {MODULATIONTYPE_AM, 257100000.000000}, [VHF_HI] = {MODULATIONTYPE_AM, 1184000 [rest of string was truncated]&quot;;.
         /// </summary>
         public static string Orig_Terrain_Kola_radio {
             get {
@@ -1473,7 +1705,7 @@ namespace VAICOM.Properties {
         ///	{
         ///		radioId = &apos;airfield1_0&apos;;
         ///		role = {&quot;ground&quot;, &quot;tower&quot;, &quot;approach&quot;};
-        ///		callsign = {{[&quot;common&quot;] = {_(&quot;Ind [rest of string was truncated]&quot;;.
+        ///		callsign = {{ [rest of string was truncated]&quot;;.
         /// </summary>
         public static string Orig_Terrain_Nevada_Radio {
             get {
@@ -1502,7 +1734,7 @@ namespace VAICOM.Properties {
         ///	{
         ///		radioId = &apos;airfield1_0&apos;;
         ///		role = {&quot;ground&quot;, &quot;tower&quot;, &quot;approach&quot;};
-        ///		callsign = {{[&quot;common&quot;] = {_(&quot;AbuSultan&quot;), &quot;Ab [rest of string was truncated]&quot;;.
+        ///		callsign = {{[&quot;common&quot;] =  [rest of string was truncated]&quot;;.
         /// </summary>
         public static string Orig_Terrain_Siani_radio {
             get {
@@ -2129,19 +2361,18 @@ namespace VAICOM.Properties {
         
         /// <summary>
         ///   Looks up a localized string similar to @ECHO OFF
-        ///ECHO VAICOM PRO 2.9
+        ///ECHO VAICOM PRO 3.0 Plugin Updater
         ///ECHO Plugin Updater running...
         ///ECHO Closing VoiceAttack...
         ///TASKKILL /F /IM VoiceAttack.exe
+        ///TASKKILL /F /IM VAICOMPRO.exe
         ///TIMEOUT /T 2
         ///ECHO Updating files...
-        ///COPY /Y &quot;Updates\Package\VAICOMPRO\Documentation\VAICOM PRO Community User Manual.pdf&quot; &quot;Documentation\VAICOM PRO Community User Manual.pdf&quot; 
+        ///COPY /Y &quot;Updates\Package\VAICOMPRO\Documentation\VAICOM Pro Community User Manual.pdf&quot; &quot;Documentation\VAICOM Pro Community User Manual.pdf&quot; 
         ///COPY /Y &quot;Updates\Package\VAICOMPRO\EULA.txt&quot; &quot;EULA.txt&quot; 
         ///COPY /Y &quot;Updates\Package\VAICOMPRO\VAICOMPRO.dll&quot; &quot;VAICOMPRO.dll&quot; 
         ///RMDIR /S /Q &quot;Updates&quot;
-        ///DEL /Q VAICOMPRO.exe
-        ///ECHO Restarting VoiceAttack...
-        ///STA [rest of string was truncated]&quot;;.
+        ///DEL /Q VAIC [rest of string was truncated]&quot;;.
         /// </summary>
         public static string Updater_Plugin {
             get {
@@ -2172,23 +2403,32 @@ namespace VAICOM.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to &lt;?xml version=&quot;1.0&quot;?&gt;
-        ///&lt;Profile xmlns:xsd=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;&gt;
-        ///  &lt;HasMB&gt;false&lt;/HasMB&gt;
-        ///  &lt;Id&gt;65ee8337-d43c-4b26-aea9-4ce0f9d4e467&lt;/Id&gt;
-        ///  &lt;Name&gt;VAICOM PRO for DCS World&lt;/Name&gt;
-        ///  &lt;Commands&gt;
-        ///    &lt;Command&gt;
-        ///      &lt;Referrer xsi:nil=&quot;true&quot; /&gt;
-        ///      &lt;ExecType&gt;3&lt;/ExecType&gt;
-        ///      &lt;Confidence&gt;0&lt;/Confidence&gt;
-        ///      &lt;PrefixActionCount&gt;0&lt;/PrefixActionCount&gt;
-        ///      &lt;IsDynamicallyCreated&gt;false&lt;/IsDynamicallyCreated&gt;
-        ///      &lt;TargetProcessSet&gt;false&lt;/ [rest of string was truncated]&quot;;.
+        ///   Looks up a localized resource of type System.Byte[].
         /// </summary>
-        public static string VAICOM_PRO_for_DCS_World {
+        public static byte[] VAICOM_F_4E_WSO {
             get {
-                return ResourceManager.GetString("VAICOM_PRO_for_DCS_World", resourceCulture);
+                object obj = ResourceManager.GetObject("VAICOM_F-4E_WSO", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized resource of type System.Byte[].
+        /// </summary>
+        public static byte[] VAICOM_F_14_Update {
+            get {
+                object obj = ResourceManager.GetObject("VAICOM_F-14_Update", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Byte[].
+        /// </summary>
+        public static byte[] VAICOM_PRO_for_DCS_World {
+            get {
+                object obj = ResourceManager.GetObject("VAICOM_PRO_for_DCS_World", resourceCulture);
+                return ((byte[])(obj));
             }
         }
         

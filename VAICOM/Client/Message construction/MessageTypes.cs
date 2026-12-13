@@ -1,7 +1,10 @@
-﻿using Newtonsoft.Json;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Net.WebSockets;
 using System.Text;
+using System.Threading;
+using Newtonsoft.Json;
 using VAICOM.Extensions.Kneeboard;
 using VAICOM.Static;
 
@@ -39,7 +42,7 @@ namespace VAICOM
                     public bool insert;
                     public string selectrecipient = "";
                     public int selectunit;
-                    public List<object> parameters;
+                    public object parameters;
                     public List<int> cmdsequence;
                     public List<int> actionsequence;
                     public List<DeviceAction> devsequence;
@@ -113,16 +116,36 @@ namespace VAICOM
                     public int? kneeboard;
                     public bool? dictmode;
 
+                    // Only include the diagnostics probe data if OKB
+                    // is running and has an active connection.
+                    public bool includediagnostics;
+
+                    // Controls whether Lua should collect Opposition recipient data.
+                    public bool collectopposition;
+
+                    // Allows Lua to refresh world-object cache on this request to limit usage of the call for performace.
+                    public bool allowworldrefresh;
+
                     public UpdateRequest()
                     {
                         debug = State.activeconfig.Debugmode;
-                        client = State.currentlicense;
+                        client = State.client;
                         mode = State.clientmode;
                         type = Messagetypes.RequestUpdate;
                         command = 4000;
                         tgtdevname = State.currentradiodevicename.Replace(":", " ");
                         importmenus = State.activeconfig.ImportOtherMenu;
                         dictmode = State.Proxy.Dictation.IsOn();
+
+                        // Keep runtime diagnostics available whenever OKB has an active client,
+                        // and FLT PLN is selected, so FLT PLN runtime NAVLOG can populate
+                        // without requiring a tab-specific PTT cycle.
+                        includediagnostics = Extensions.Kneeboard.OpenKneeboardBridge.IsFlightPlanTabActive;
+
+                        // Skip Opposition collection when no clients are connected to OKB Out to reduce
+                        // runtime load on large missions with many ground units.
+                        collectopposition = Extensions.Kneeboard.OpenKneeboardBridge.HasActiveConnection;
+
                         //kneeboard = 1; // show kneeboard on PTT press, test
                     }
 
@@ -161,7 +184,7 @@ namespace VAICOM
                     public SettingsChange()
                     {
                         debug = State.activeconfig.Debugmode;
-                        client = State.currentlicense;
+                        client = State.client;
                         mode = State.clientmode;
                         type = Messagetypes.SettingsChange;
                         command = 4000;
@@ -170,7 +193,7 @@ namespace VAICOM
                     }
                 }
 
-                // comd sequence as in iCommands 0000-4000 (e.g. for Options menu)
+                // comd sequence as in iCommands 0000-4000 (e.g. for Options menu) -- can we expand this for icommands?
                 public class iCommandSequence
                 {
                     public bool debug;
@@ -193,7 +216,7 @@ namespace VAICOM
                     {
                         debug = State.activeconfig.Debugmode;
                         showmenu = true;
-                        client = State.currentlicense;
+                        client = State.client;
                         mode = State.clientmode;
                         type = Messagetypes.iCommandSequence;
                         tgtdevname = State.currentradiodevicename.Replace(":", " ");
@@ -225,7 +248,7 @@ namespace VAICOM
                     public ActionIndexSequence()
                     {
                         debug = State.activeconfig.Debugmode;
-                        client = State.currentlicense;
+                        client = State.client;
                         mode = State.clientmode;
                         type = Messagetypes.ActionIndexSequence;
                         command = 4000;
@@ -240,6 +263,8 @@ namespace VAICOM
                     public bool debug;
                     public string client;
                     public string mode;
+                    public string type;
+                    public int command;
                     public string exec;
                     public string dspmsg;
                     public int msgdur;
@@ -251,8 +276,10 @@ namespace VAICOM
                     public DebugMsg()
                     {
                         debug = true;
-                        client = State.currentlicense;
+                        client = State.client;
                         mode = ClientModes.Debug;
+                        type = Messagetypes.Undefined;
+                        command = 4000;
                         exec = "";
                         dictmode = State.Proxy.Dictation.IsOn();
                     }
@@ -288,7 +315,7 @@ namespace VAICOM
                     public RadioTuneMessage()
                     {
                         debug = State.activeconfig.Debugmode;
-                        client = State.currentlicense;
+                        client = State.client;
                         mode = State.clientmode;
                         type = Messagetypes.SettingsChange;
                         command = 4000;
@@ -312,7 +339,7 @@ namespace VAICOM
                 try
                 {
 
-                    if (!State.kneeboardactivated && State.activeconfig.Kneeboard_Enabled)
+                    if (!State.activeconfig.Kneeboard_Enabled && !State.activeconfig.OpenKneeboard_Out)
                     {
                         msg = new KneeboardMessage();
                         msg.logdata = new LogData("", "Please enable kneeboard extension to use this page.");
@@ -338,12 +365,19 @@ namespace VAICOM
                     string formatmessage = JsonConvert.SerializeObject(State.currentmessage);
                     byte[] sendbuffer = Encoding.UTF8.GetBytes(formatmessage);
                     State.SendSocket.SendTo(sendbuffer, State.SendIpEndPoint);
-                    //Log.Write("Message sent: " + formatmessage, Colors.Inline); 
+                    Extensions.Kneeboard.OpenKneeboardBridge.UpdateStatus("Command sent.", "sent");
+
+                    // Log WSO-specific commands
+                    if (State.currentmessage.type == "WSOCommand")
+                    {
+                        Log.Write($"WSO Command sent: {formatmessage}", Colors.Inline);
+                    }
+
                     return formatmessage;
                 }
                 catch (Exception e)
                 {
-                    Log.Write("there was a problem sending the client message:" + e.Message + e.ToString(), Colors.Inline);
+                    Log.Write("There was a problem sending the client message: " + e.Message + e.ToString(), Colors.Inline);
                     return "";
                 }
             }
@@ -365,8 +399,8 @@ namespace VAICOM
                 }
             }
 
-            // request update (used by open ptt etc.)
-            public static string SendUpdateRequest()
+            // request update (used by open ptt etc now remove world objects refreshh from the call.)
+            public static string SendUpdateRequest(bool allowWorldRefresh = false)
             {
                 try
                 {
@@ -383,8 +417,9 @@ namespace VAICOM
                     updaterequest.operatedial = State.activeconfig.OperateDial;
                     updaterequest.redirect_world_speech = State.activeconfig.Redirect_World_Speech;
                     updaterequest.fc3 = State.currentmodule.IsFC;
-                    updaterequest.AIRIO = State.currentmodule.Equals(Products.DCSmodules.LookupTable[State.riomod]);
+                    updaterequest.AIRIO = State.IsAirioTomcatModule();
                     updaterequest.carriersuppressauto = State.activeconfig.CarrierSuppressAuto;
+                    updaterequest.allowworldrefresh = allowWorldRefresh;
 
                     string formatmessage = JsonConvert.SerializeObject(updaterequest);
                     byte[] sendbuffer = Encoding.UTF8.GetBytes(formatmessage);
@@ -457,7 +492,7 @@ namespace VAICOM
                     updaterequest.operatedial = State.activeconfig.OperateDial;
                     updaterequest.redirect_world_speech = State.activeconfig.Redirect_World_Speech;
                     updaterequest.fc3 = State.currentmodule.IsFC;
-                    updaterequest.AIRIO = State.currentmodule.Equals(Products.DCSmodules.LookupTable[State.riomod]);
+                    updaterequest.AIRIO = State.IsAirioTomcatModule();
                     updaterequest.carriersuppressauto = State.activeconfig.CarrierSuppressAuto;
 
                     string formatmessage = JsonConvert.SerializeObject(updaterequest);

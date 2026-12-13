@@ -1,6 +1,6 @@
-﻿using System;
+﻿using VAICOM.Static;
+using System;
 using System.Timers;
-using VAICOM.Static;
 
 
 namespace VAICOM
@@ -103,5 +103,3 @@ namespace VAICOM
         }
     }
 }
-
-

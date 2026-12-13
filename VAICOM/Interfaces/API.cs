@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
+using VAICOM.Database;
 using VAICOM.Extensions.Kneeboard;
 using VAICOM.PushToTalk;
 using VAICOM.Static;
+using VAICOM.WSO;
 
 namespace VAICOM
 {
@@ -19,8 +21,7 @@ namespace VAICOM
                     {
                         State.configurationwindow.Page_Up();
                         vaProxy.WriteToLog("PTT: TX node SNGL set to " + State.activeconfig.SingleHotkey, Colors.Warning);
-                    }
-                   );
+                    });
                 }
                 else
                 {
@@ -53,8 +54,7 @@ namespace VAICOM
                     {
                         State.configurationwindow.Page_Dn();
                         vaProxy.WriteToLog("PTT: TX node SNGL set to " + State.activeconfig.SingleHotkey, Colors.Warning);
-                    }
-                   );
+                    });
                 }
                 else
                 {
@@ -289,6 +289,158 @@ namespace VAICOM
             public static List<string> tabcats = new List<string>()
             { "ALL","LOG", "AWACS","JTAC", "ATC", "TANKER", "FLIGHT", "AOCS" ,"REF","NOTES" };
 
+            private static readonly List<string> okbTabOrder = new List<string>()
+            { "LOG", "ATC", "AWACS", "JTAC", "TANKER", "AOCS", "FLIGHT", "AI CREW", "GND CREW", "NOTES" };
+
+            private const string OkbActionPrefix = "vaicom-community;okb-out;";
+            private const string OkbTabPrefix = OkbActionPrefix + "tab-";
+
+            private static string okbActiveTab = "LOG";
+
+            public static string NormalizeKneeboardContext(string input)
+            {
+                if (string.IsNullOrWhiteSpace(input))
+                {
+                    return input;
+                }
+
+                string normalized = input.Trim().ToLowerInvariant();
+                if (!normalized.StartsWith(OkbActionPrefix, StringComparison.Ordinal))
+                {
+                    return normalized;
+                }
+
+                return normalized;
+            }
+
+            public static bool IsOpenKneeboardActionContext(string input)
+            {
+                return !string.IsNullOrWhiteSpace(input)
+                    && input.StartsWith(OkbActionPrefix, StringComparison.OrdinalIgnoreCase);
+            }
+
+            public static bool IsOpenKneeboardTabActionContext(string input)
+            {
+                return !string.IsNullOrWhiteSpace(input)
+                    && input.StartsWith(OkbTabPrefix, StringComparison.OrdinalIgnoreCase);
+            }
+
+            public static void ControlOpenKneeboardOut(dynamic vaProxy, string actionContext)
+            {
+                if (!IsOpenKneeboardActionContext(actionContext))
+                {
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(actionContext))
+                {
+                    return;
+                }
+
+                string normalizedContext = actionContext.Trim().ToLowerInvariant();
+                if (normalizedContext.Equals(OkbActionPrefix + "focus-okb", StringComparison.Ordinal))
+                {
+                    HandleFocusCommand(vaProxy, true);
+                    return;
+                }
+
+                if (normalizedContext.Equals(OkbActionPrefix + "focus-dcs", StringComparison.Ordinal))
+                {
+                    HandleFocusCommand(vaProxy, false);
+                    return;
+                }
+
+                if (!normalizedContext.StartsWith(OkbTabPrefix, StringComparison.Ordinal))
+                {
+                    return;
+                }
+
+                string action = normalizedContext.Substring(OkbTabPrefix.Length);
+                switch (action)
+                {
+                    case "next":
+                        CycleOkbTabs(vaProxy, 1);
+                        break;
+                    case "prev":
+                        CycleOkbTabs(vaProxy, -1);
+                        break;
+                    case "log":
+                        SelectOkbTab(vaProxy, "LOG");
+                        break;
+                    case "atc":
+                        SelectOkbTab(vaProxy, "ATC");
+                        break;
+                    case "awacs":
+                        SelectOkbTab(vaProxy, "AWACS");
+                        break;
+                    case "jtac":
+                        SelectOkbTab(vaProxy, "JTAC");
+                        break;
+                    case "tanker":
+                        SelectOkbTab(vaProxy, "TANKER");
+                        break;
+                    case "aocs":
+                        SelectOkbTab(vaProxy, "AOCS");
+                        break;
+                    case "flight":
+                        SelectOkbTab(vaProxy, "FLIGHT");
+                        break;
+                    case "notes":
+                        SelectOkbTab(vaProxy, "NOTES");
+                        break;
+                    case "gnd-crew":
+                    case "ref":
+                        SelectOkbTab(vaProxy, "GND CREW");
+                        break;
+                    case "ai-crew":
+                        SelectOkbTab(vaProxy, "AI CREW");
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            private static void HandleFocusCommand(dynamic vaProxy, bool focusOpenKneeboard)
+            {
+                if (State.activeconfig == null || !State.activeconfig.OpenKneeboard_FocusSwitchEnabled)
+                {
+                    vaProxy.WriteToLog("OKB Out focus command ignored: enable Focus Switch in Preferences > OpenKneeboard Out.", Colors.Warning);
+                    return;
+                }
+
+                string statusMessage;
+                bool focused = focusOpenKneeboard
+                    ? OpenKneeboardBridge.TryFocusOpenKneeboard(out statusMessage)
+                    : OpenKneeboardBridge.TryFocusDcs(out statusMessage);
+
+                vaProxy.WriteToLog(statusMessage, focused ? Colors.Message : Colors.Warning);
+            }
+
+            private static void CycleOkbTabs(dynamic vaProxy, int direction)
+            {
+                string current = okbActiveTab;
+                if (string.IsNullOrWhiteSpace(current) || okbTabOrder.IndexOf(current) < 0)
+                {
+                    current = "LOG";
+                }
+
+                int index = okbTabOrder.IndexOf(current);
+                if (index < 0)
+                {
+                    index = 0;
+                }
+
+                int next = (index + (direction > 0 ? 1 : -1) + okbTabOrder.Count) % okbTabOrder.Count;
+                SelectOkbTab(vaProxy, okbTabOrder[next]);
+            }
+
+            private static void SelectOkbTab(dynamic vaProxy, string tab)
+            {
+                string normalized = string.IsNullOrWhiteSpace(tab) ? "LOG" : tab.ToUpperInvariant();
+                okbActiveTab = normalized;
+                OpenKneeboardBridge.UpdateActiveCategory(normalized, true);
+            }
+
             public static void CycleTabs(dynamic vaProxy, int ud)
             {
                 int catnum = tabcats.IndexOf(State.KneeboardState.activecat.ToUpper()) + ud;
@@ -315,61 +467,61 @@ namespace VAICOM
 
                         case "kneeboard.tab.all":
                             State.KneeboardState.activecat = "ALL";
-                            KneeboardUpdater.SwitchPage("ALL");
+                            KneeboardUpdater.SwitchPage("ALL", true, true);
                             //KneeboardUpdater.SendDeviceCommand(255, 3010, 1);
                             break;
 
                         case "kneeboard.tab.log":
                             State.KneeboardState.activecat = "LOG";
-                            KneeboardUpdater.SwitchPage("LOG");
+                            KneeboardUpdater.SwitchPage("LOG", true, true);
                             //KneeboardUpdater.SendDeviceCommand(255, 3011, 1);
                             break;
 
                         case "kneeboard.tab.awacs":
                             State.KneeboardState.activecat = "AWACS";
-                            KneeboardUpdater.SwitchPage("AWACS");
+                            KneeboardUpdater.SwitchPage("AWACS", true, true);
                             //KneeboardUpdater.SendDeviceCommand(255, 3012, 1);
                             break;
 
                         case "kneeboard.tab.jtac":
                             State.KneeboardState.activecat = "JTAC";
-                            KneeboardUpdater.SwitchPage("JTAC");
+                            KneeboardUpdater.SwitchPage("JTAC", true, true);
                             //KneeboardUpdater.SendDeviceCommand(255, 3013, 1);
                             break;
 
                         case "kneeboard.tab.atc":
                             State.KneeboardState.activecat = "ATC";
-                            KneeboardUpdater.SwitchPage("ATC");
+                            KneeboardUpdater.SwitchPage("ATC", true, true);
                             //KneeboardUpdater.SendDeviceCommand(255, 3014, 1);
                             break;
 
                         case "kneeboard.tab.tanker":
                             State.KneeboardState.activecat = "TANKER";
-                            KneeboardUpdater.SwitchPage("Tanker");
+                            KneeboardUpdater.SwitchPage("Tanker", true, true);
                             //KneeboardUpdater.SendDeviceCommand(255, 3015, 1);
                             break;
 
                         case "kneeboard.tab.flight":
                             State.KneeboardState.activecat = "FLIGHT";
-                            KneeboardUpdater.SwitchPage("Flight");
+                            KneeboardUpdater.SwitchPage("Flight", true, true);
                             //KneeboardUpdater.SendDeviceCommand(255, 3016, 1);
                             break;
 
                         case "kneeboard.tab.aocs":
                             State.KneeboardState.activecat = "AOCS";
-                            KneeboardUpdater.SwitchPage("AOCS");
+                            KneeboardUpdater.SwitchPage("AOCS", true, true);
                             //KneeboardUpdater.SendDeviceCommand(255, 3017, 1);
                             break;
 
                         case "kneeboard.tab.ref":
                             State.KneeboardState.activecat = "REF";
-                            KneeboardUpdater.SwitchPage("REF");
+                            KneeboardUpdater.SwitchPage("REF", true, true);
                             //KneeboardUpdater.SendDeviceCommand(255, 3018, 1);
                             break;
 
                         case "kneeboard.tab.notes":
                             State.KneeboardState.activecat = "NOTES";
-                            KneeboardUpdater.SwitchPage("NOTES");
+                            KneeboardUpdater.SwitchPage("NOTES", true, true);
                             //KneeboardUpdater.SendDeviceCommand(255, 3019, 1);
                             break;
 
@@ -444,10 +596,9 @@ namespace VAICOM
                     vaProxy.WriteToLog("API: test failed " + e.Message, Colors.Warning);
                 }
 
-                vaProxy.WriteToLog("API: test excuted.", Colors.Warning);
+                vaProxy.WriteToLog("API: test executed.", Colors.Warning);
                 UI.Playsound.Commandcomplete();
             }
-
         }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Windows.Threading;
 using VAICOM.FileManager;
 using VAICOM.Products;
 using VAICOM.Static;
@@ -8,14 +9,11 @@ namespace VAICOM
 {
     namespace Servers
     {
-
-
         public static partial class Server
         {
-
             public static void DisplayCurrentModule()
             {
-                Log.Write("Player " + State.currentstate.playerusername + " entered module " + State.currentmodule.Name + " " + State.currentmodule.Alias + ", unit callsign " + State.currentstate.playercallsign, Colors.Message);
+                Log.Write("Player " + State.currentstate.playerusername + " entered module " + GetModuleDisplayName() + ", unit callsign " + State.currentstate.playercallsign, Colors.Message);
                 try
                 {
                     Log.Write("Nearest ATC: " + State.currentstate.availablerecipients["ATC"][0].fullname + ".", Colors.Message);
@@ -27,90 +25,109 @@ namespace VAICOM
 
             public static void ValidateDcsModule(bool silent)
             {
-
                 try
                 {
-
-                    // reset to unknown
-
+                    // Reset to unknown
                     bool moduleresolved = false;
                     State.currentmodule = DCSmodules.LookupTable["----"];
+                    State.moduleConnected = false; // Reset module connection state
 
-                    // check for existing modules
-
+                    // Check for existing modules
                     foreach (KeyValuePair<string, DCSmodule> mod in DCSmodules.LookupTable)
                     {
-                        if (State.currentstate.id.ToLower().Contains(mod.Key.ToLower()))
+                        if (State.currentstate.id.Equals(mod.Key, StringComparison.OrdinalIgnoreCase)) // Exact match
                         {
                             if (!silent)
                             {
-                                Log.Write("Found module " + State.currentstate.id, Colors.Text);
+                                Log.Write("Found exact module match: " + State.currentstate.id, Colors.Text);
                             }
                             State.currentmodule = mod.Value;
                             moduleresolved = true;
+                            break; // Stop further checks
                         }
                     }
 
-                    // guess any unknowns
+                    // If no exact match, fallback to substring matching
+                    if (!moduleresolved)
+                    {
+                        foreach (KeyValuePair<string, DCSmodule> mod in DCSmodules.LookupTable)
+                        {
+                            if (State.currentstate.id.ToLower().Contains(mod.Key.ToLower())) // Substring match
+                            {
+                                if (!silent)
+                                {
+                                    Log.Write("Found module by substring: " + State.currentstate.id, Colors.Text);
+                                }
+                                State.currentmodule = mod.Value;
+                                moduleresolved = true;
+                                break;
+                            }
+                        }
+                    }
 
+                    // Guess any unknowns
                     if (!moduleresolved)
                     {
                         moduleresolved = SetKnownModule();
                     }
 
-                    // still not resolved? import to table as new and store
-
+                    // Still not resolved? Import to table as new and store
                     if (!moduleresolved & State.activeconfig.AutoImportModules)
                     {
-
                         string id = State.currentstate.id;
                         string cat = State.currentstate.playerunitcat;
-                        DCSmodule newmod = new DCSmodule() { Name = id, Alias = "", ProOnly = true, IsFC = false, ApxWpn = true, ApxDir = true, IsHelo = (cat == "Helicopters"), Singlehotkey = (cat == "Helicopters") };
+                        DCSmodule newmod = new DCSmodule()
+                        {
+                            Name = id,
+                            Alias = "",
+                            IsFC = false,
+                            ApxWpn = true,
+                            ApxDir = true,
+                            IsHelo = (cat == "Helicopters"),
+                            Singlehotkey = (cat == "Helicopters")
+                        };
                         DCSmodules.LookupTable.Add(id, newmod);
                         State.importeddcsmodules.Add(newmod);
                         if (!silent)
                         {
                             Log.Write("Adding new " + cat.ToLower() + " module " + id + " to database.", Colors.Text);
-
                         }
                         FileHandler.Database.WriteModulesToFile(true);
                         State.currentmodule = DCSmodules.LookupTable[id];
                     }
 
-                    // module is resolved, check if allowed
 
-                    if (!State.PRO & State.currentmodule.ProOnly)
+                    if (!silent)
                     {
-                        if (!silent)
-                        {
-                            Log.Write("DCS module " + State.currentmodule.Name + " is available with PRO license only.", Colors.Warning);
-
-                        }
-                        State.blockedmodule = false;
-                        UI.Playsound.Sorry();
-                    }
-                    else
-                    {
-                        if (!silent)
-                        {
-                            DisplayCurrentModule();
-                        }
-                        State.blockedmodule = false;
+                        DisplayCurrentModule();
                     }
 
+                    // If module is resolved, set moduleConnected to true
+                    if (moduleresolved)
+                    {
+                        State.moduleConnected = true;
+                    }
+
+                    // Refresh the radios (PTT and SRS) after module detection
+                    PushToTalk.PTT.PTT_SetConfigMulti_SRS();
+
+                    // Always update the UI after module detection
+                    if (State.configwindowopen && State.configurationwindow != null)
+                    {
+                        State.configurationwindow.Dispatcher.BeginInvoke((Action)delegate
+                        {
+                            State.configurationwindow.updatepttinfo();
+                        });
+                    }
                 }
-
-                catch (Exception) // when error revert to default
+                catch (Exception)
                 {
-                    if (State.PRO)
+                    // When error, revert to default
+                    State.currentmodule = DCSmodules.LookupTable["Module Error"];
+                    if (!silent)
                     {
-                        State.currentmodule = DCSmodules.LookupTable["Module Error"];
-                        if (!silent)
-                        {
-                            DisplayCurrentModule();
-                        }
+                        DisplayCurrentModule();
                     }
-
                 }
             }
 
@@ -184,7 +201,12 @@ namespace VAICOM
                     return true;
                 }
                 // Mig-29
-                if (State.currentstate.id.ToLower().Contains("-29") || (State.currentstate.id.ToLower().Contains("fulcrum")))
+                if (State.currentstate.id.ToLower().Contains("fulcrum"))
+                {
+                    State.currentmodule = DCSmodules.LookupTable["MiG-29 Fulcrum"];
+                    return true;
+                }
+                if (State.currentstate.id.ToLower().Contains("-29"))
                 {
                     State.currentmodule = DCSmodules.LookupTable["MiG-29"];
                     return true;
@@ -219,19 +241,18 @@ namespace VAICOM
                     State.currentmodule = DCSmodules.LookupTable["AJS-37"];
                     return true;
                 }
-                //F-5E_FC Flaming Cliffs version
-                if ((State.currentstate.id.ToLower().Contains("f") & State.currentstate.id.ToLower().Contains("5E-3_FC"))) //|| (State.currentstate.id.ToLower().Contains("FC"))) //try removing the or statement on both versions??
+                // F-5E
+                if (State.currentstate.id.ToLower().Contains("f") && State.currentstate.id.ToLower().Contains("5e-3_fc"))
                 {
-                    State.currentmodule = DCSmodules.LookupTable["F-5E_FC"];
+                    State.currentmodule = DCSmodules.LookupTable["F-5E-3_FC"];
                     return true;
                 }
-                //F-5E
-                if ((State.currentstate.id.ToLower().Contains("f") & State.currentstate.id.ToLower().Contains("5E-3"))) //|| (State.currentstate.id.ToLower().Contains("tiger")))
+                if (State.currentstate.id.ToLower().Contains("f") && State.currentstate.id.ToLower().Contains("5e-3"))
                 {
                     State.currentmodule = DCSmodules.LookupTable["F-5E-3"];
                     return true;
                 }
-                
+
                 //Aviojet
                 if (State.currentstate.id.ToLower().Contains("101") || (State.currentstate.id.ToLower().Contains("avio")))
                 {
@@ -298,19 +319,35 @@ namespace VAICOM
                     State.currentmodule = DCSmodules.LookupTable["OH58D"];
                     return true;
                 }
-                //Goshawk
-                // if (State.currentstate.id.ToLower().Contains("t") & (State.currentstate.id.ToLower().Contains("45")))
-                //{
-                // State.currentmodule = DCSmodules.LookupTable["T-45"];
-                // return true;     
-                //}
-
+                //F4U-1D Corsair
+                if (State.currentstate.id.ToLower().Contains("F4U") & State.currentstate.id.ToLower().Contains("1") && (State.currentstate.id.ToLower().Contains("d")))
+                {
+                    State.currentmodule = DCSmodules.LookupTable["F4U-1D"];
+                    return true;
+                }
+                // C-130 Hercules
+                if (State.currentstate.id.ToLower().Contains("Hercules")) // community Mod Hercules
+                {
+                    State.currentmodule = DCSmodules.LookupTable["Hercules"];
+                    return true;
+                }
+                if (State.currentstate.id.ToLower().Contains("C-130J")) // ASC C-130J
+                {
+                    State.currentmodule = DCSmodules.LookupTable["C-130J"];
+                    return true;
+                }
                 return false;
-
             }
 
+            private static string GetModuleDisplayName()
+            {
+                if (State.currentmodule.Id.Equals("F-14", StringComparison.OrdinalIgnoreCase))
+                {
+                    return State.currentstate.id.Equals("F-14BU", StringComparison.OrdinalIgnoreCase) ? "F-14B(U)" : "F-14A/B";
+                }
+
+                return $"{State.currentmodule.Name} {State.currentmodule.Alias}";
+            }
         }
     }
-
 }
-

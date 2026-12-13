@@ -4,14 +4,14 @@ dofile('Scripts/World/Radio/FrequencyBands.lua')
 local gettext = require("i_18n")
 local       _ = gettext.translate
 
---WORLD RADIO -- Appended by VaicomPro
+--WORLD RADIO -- Appended by VAICOM
 
 radioTableFormat = 3
 radio = {
 	{
 		radioId = 'airfield6_0';
 		role = {"ground", "tower", "approach"};
-		callsign = {{["common"] = {_("Boulderñity"), "Boulderñity"}}};
+		callsign = {{["common"] = {_("BoulderCity"), "BoulderCity"}}};
 		frequency = {[UHF] = {MODULATIONTYPE_AM, 250100000.000000}, [VHF_HI] = {MODULATIONTYPE_AM, 118050000.000000}};
 		sceneObjects = {'t:4816956'};
 	};

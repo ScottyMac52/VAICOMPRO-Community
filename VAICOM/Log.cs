@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using VAICOM.Static;
 
 namespace VAICOM
@@ -36,6 +37,21 @@ namespace VAICOM
 
         public static void Write(string writestring, string color)
         {
+            try
+            {
+                if (color == Colors.Warning)
+                {
+                    Extensions.Kneeboard.OpenKneeboardBridge.UpdateStatus(writestring, "warning");
+                }
+                else if (color == Colors.Critical)
+                {
+                    Extensions.Kneeboard.OpenKneeboardBridge.UpdateStatus(writestring, "error");
+                }
+            }
+            catch
+            {
+            }
+
             if (State.startup || (!State.activeconfig.Debugmode & !State.trainerrunning))
             {
                 if (State.startup && State.deepdebugmode)
@@ -57,7 +73,8 @@ namespace VAICOM
                     State.Proxy.WriteToLog(writestring, color);
                     try
                     {
-                        using (StreamWriter writer = new StreamWriter(State.logfile, true)) { writer.Write(writestring + "\n"); };
+                        string timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff");
+                        using (StreamWriter writer = new StreamWriter(State.logfile, true)) { writer.Write($"{timestamp} {writestring}" + "\n"); };
                     }
                     catch
                     {

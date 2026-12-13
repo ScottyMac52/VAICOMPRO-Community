@@ -1,10 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using VAICOM.Client;
+using VAICOM.Helpers;
 using VAICOM.Products;
 using VAICOM.PushToTalk;
 using VAICOM.Servers;
@@ -18,12 +21,16 @@ namespace VAICOM
         public partial class ConfigWindow : Window
         {
             // --- PTT CONFIG PAGE ----------------------------------------
+            private const string WagsFundraiserPrompt = "Support Matt Wags Wagners Cancer Fight - Click Here";
+            private DispatcherTimer wagsFundraiserMarqueeTimer;
+            private int wagsFundraiserMarqueeOffset;
 
             // bugs & radio colors 
 
             public void UpdateAllbugs()
             {
                 Changechatterbug();
+                ChangeOKHostbug();
                 Changetransmitbug();
                 Changedatabug();
                 ChangeS2Mbug();
@@ -172,6 +179,48 @@ namespace VAICOM
                 }
             }
 
+            private void SetOKHostbug(object sender, EventArgs e)
+            {
+                ChangeOKHostbug();
+            }
+            public void ChangeOKHostbug()
+            {
+                if (State.activeconfig.OpenKneeboard_Out && Extensions.Kneeboard.OpenKneeboardBridge.IsHostRunning)
+                {
+                    OK_Host.Visibility = Visibility.Visible;
+                    OK_Host.Text = "OKB";
+                }
+                else
+                {
+                    OK_Host.Visibility = Visibility.Hidden;
+                    OK_Host.Text = "OKB";
+                }
+            }
+
+            public void AlternateOKHostbug()
+            {
+                if (!(State.activeconfig.OpenKneeboard_Out && Extensions.Kneeboard.OpenKneeboardBridge.IsHostRunning))
+                {
+                    OK_Host.Text = "OKB";
+                    return;
+                }
+
+                if (Extensions.Kneeboard.OpenKneeboardBridge.HasActiveConnection)
+                {
+                    OK_Host.Text = "OKB";
+                    return;
+                }
+
+                if (OK_Host.Text.Equals(""))
+                {
+                    OK_Host.Text = "OKB";
+                }
+                else
+                {
+                    OK_Host.Text = "";
+                }
+            }
+
             private void Settransmitbug(object sender, EventArgs e)
             {
                 Changetransmitbug();
@@ -292,7 +341,9 @@ namespace VAICOM
             }
             public void ChangeIselbug()
             {
-                if (State.activeconfig.UseInstantSelect && !(State.currentmodule.Equals(DCSmodules.LookupTable["F-5E"]))) // Does F5E Flaming Cliffs need this? todo
+                if (State.activeconfig.UseInstantSelect && 
+                    !(State.currentmodule.Equals(DCSmodules.LookupTable["F-5E-3"]) || 
+                      State.currentmodule.Equals(DCSmodules.LookupTable["F-5E-3_FC"])))
                 {
                     Iselbug.Text = "I-SEL";
                 }
@@ -590,18 +641,116 @@ namespace VAICOM
 
             private void setModuleInfotext(object sender, EventArgs e)
             {
-                string modulename;
-                if (State.currentmodule.Name.Equals("----"))
+                string info = Common.GetCurrentModuleDisplayText();
+                bool showFundraiser = ShouldShowWagsFundraiserPrompt();
+                if (showFundraiser)
                 {
-                    modulename = "";
+                    StartWagsFundraiserMarquee();
                 }
                 else
                 {
-                    modulename = State.currentmodule.Name;
+                    StopWagsFundraiserMarquee();
                 }
 
-                string info = "" + modulename + " " + State.currentmodule.Alias;
-                ModuleInfo.Text = info;
+                if (!showFundraiser)
+                {
+                    ModuleInfo.Text = info;
+                }
+
+                ModuleInfo.Cursor = showFundraiser ? Cursors.Hand : Cursors.Arrow;
+            }
+
+            private void StartWagsFundraiserMarquee()
+            {
+                if (wagsFundraiserMarqueeTimer == null)
+                {
+                    wagsFundraiserMarqueeTimer = new DispatcherTimer();
+                    wagsFundraiserMarqueeTimer.Interval = TimeSpan.FromMilliseconds(180);
+                    wagsFundraiserMarqueeTimer.Tick += WagsFundraiserMarqueeTimer_Tick;
+                }
+
+                if (!wagsFundraiserMarqueeTimer.IsEnabled)
+                {
+                    wagsFundraiserMarqueeOffset = 0;
+                    wagsFundraiserMarqueeTimer.Start();
+                    WagsFundraiserMarqueeTimer_Tick(null, EventArgs.Empty);
+                }
+            }
+
+            private void StopWagsFundraiserMarquee()
+            {
+                if (wagsFundraiserMarqueeTimer != null && wagsFundraiserMarqueeTimer.IsEnabled)
+                {
+                    wagsFundraiserMarqueeTimer.Stop();
+                }
+            }
+
+            private void WagsFundraiserMarqueeTimer_Tick(object sender, EventArgs e)
+            {
+                if (ModuleInfo == null)
+                {
+                    return;
+                }
+
+                string marqueeSource = WagsFundraiserPrompt + "     ";
+                string loop = marqueeSource + marqueeSource;
+                int viewLength = Math.Min(30, marqueeSource.Length);
+
+                if (wagsFundraiserMarqueeOffset >= marqueeSource.Length)
+                {
+                    wagsFundraiserMarqueeOffset = 0;
+                }
+
+                ModuleInfo.Text = loop.Substring(wagsFundraiserMarqueeOffset, viewLength);
+                wagsFundraiserMarqueeOffset++;
+            }
+
+            private static bool ShouldShowWagsFundraiserPrompt()
+            {
+                if (State.activeconfig == null)
+                {
+                    return false;
+                }
+
+                if (State.activeconfig.WagsFundraiserDismissed)
+                {
+                    return false;
+                }
+
+                if (State.currentmodule == null)
+                {
+                    return true;
+                }
+
+                return State.currentmodule.Id.Equals("----", StringComparison.OrdinalIgnoreCase);
+            }
+
+            private void ModuleInfo_OpenWagsFundraiser(object sender, MouseButtonEventArgs e)
+            {
+                try
+                {
+                    if (!ShouldShowWagsFundraiserPrompt())
+                    {
+                        return;
+                    }
+
+                    const string url = "https://www.gofundme.com/f/support-matt-wags-wagners-cancer-fight?attribution_id=sl:036f7eae-fcd2-4fff-aa34-fdc683faf9a6&lang=en_US&ts=1784293424&utm_campaign=fp_sharesheet&utm_content=amp20_t1&utm_medium=customer&utm_source=copy_link";
+                    Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+
+                    State.activeconfig.WagsFundraiserDismissed = true;
+                    Settings.ConfigFile.WriteConfigToFile(true);
+                    StopWagsFundraiserMarquee();
+
+                    if (ModuleInfo != null)
+                    {
+                        ModuleInfo.Text = Common.GetCurrentModuleDisplayText();
+                        ModuleInfo.Cursor = Cursors.Arrow;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Write("Unable to open Wags fundraiser link: " + ex.Message, Static.Colors.Warning);
+                }
             }
 
             private void setMicKeysInfotext(object sender, EventArgs e)
@@ -701,18 +850,23 @@ namespace VAICOM
                     string info2 = "Easy Communication: " + easycomms;
                     EasyCommsInfo.Text = info2;
 
-                    string modulename;
-                    if (State.currentmodule.Name.Equals("----"))
+                    string info3 = Common.GetCurrentModuleDisplayText();
+                    bool showFundraiser = ShouldShowWagsFundraiserPrompt();
+                    if (showFundraiser)
                     {
-                        modulename = "";
+                        StartWagsFundraiserMarquee();
                     }
                     else
                     {
-                        modulename = State.currentmodule.Name;
+                        StopWagsFundraiserMarquee();
                     }
 
-                    string info3 = "" + modulename + " " + State.currentmodule.Alias;
-                    ModuleInfo.Text = info3;
+                    if (!showFundraiser)
+                    {
+                        ModuleInfo.Text = info3;
+                    }
+
+                    ModuleInfo.Cursor = showFundraiser ? Cursors.Hand : Cursors.Arrow;
 
                     string keyname = "TX1";
                     string keyenabled;
@@ -868,11 +1022,11 @@ namespace VAICOM
             // force multi hotkey
             private void ForceMultiHotkeyOn(object sender, RoutedEventArgs e) { State.activeconfig.ForceMultiHotkey = true; PTT.PTT_ApplyNewConfig(); Settings.ConfigFile.WriteConfigToFile(true); updatepttinfo(); setMicKeysInfotext(); ChangeDialbug(); }
             private void ForceMultiHotkeyOff(object sender, RoutedEventArgs e) { State.activeconfig.ForceMultiHotkey = false; PTT.PTT_ApplyNewConfig(); Settings.ConfigFile.WriteConfigToFile(true); updatepttinfo(); setMicKeysInfotext(); ChangeDialbug(); }
-            private void SetCurrentValueForceMultiHotkey(object sender, EventArgs e) { ForceMultiHotkey.IsEnabled = State.PRO; ForceMultiHotkey.IsChecked = State.activeconfig.ForceMultiHotkey; setMicKeysInfotext(); ChangeDialbug(); }
+            private void SetCurrentValueForceMultiHotkey(object sender, EventArgs e) { ForceMultiHotkey.IsEnabled = true; ForceMultiHotkey.IsChecked = State.activeconfig.ForceMultiHotkey; setMicKeysInfotext(); ChangeDialbug(); }
             // force single hotkey
             private void ForceSingleHotkeyOn(object sender, RoutedEventArgs e) { State.activeconfig.ForceSingleHotkey = true; PTT.PTT_ApplyNewConfig(); Settings.ConfigFile.WriteConfigToFile(true); updatepttinfo(); setMicKeysInfotext(); ChangeDialbug(); }
             private void ForceSingleHotkeyOff(object sender, RoutedEventArgs e) { State.activeconfig.ForceSingleHotkey = false; PTT.PTT_ApplyNewConfig(); Settings.ConfigFile.WriteConfigToFile(true); updatepttinfo(); setMicKeysInfotext(); ChangeDialbug(); }
-            private void SetCurrentValueForceSingleHotkey(object sender, EventArgs e) { ForceSingleHotkey.IsEnabled = State.PRO; ForceSingleHotkey.IsChecked = State.activeconfig.ForceSingleHotkey; setMicKeysInfotext(); ChangeDialbug(); }
+            private void SetCurrentValueForceSingleHotkey(object sender, EventArgs e) { ForceSingleHotkey.IsEnabled = true; ForceSingleHotkey.IsChecked = State.activeconfig.ForceSingleHotkey; setMicKeysInfotext(); ChangeDialbug(); }
 
             public void HotkeyUpdateMulti(object sender, RoutedEventArgs e)
             {
@@ -925,7 +1079,7 @@ namespace VAICOM
             }
             private void SetCurrentValueOperateDial(object sender, EventArgs e)
             {
-                OperateDial.IsEnabled = State.PRO; OperateDial.IsChecked = State.activeconfig.OperateDial; ChangeDialbug();
+                OperateDial.IsEnabled = true; OperateDial.IsChecked = State.activeconfig.OperateDial; ChangeDialbug();
             }
 
             private void Dial_SetMode_Up(object sender, EventArgs e)
@@ -1048,10 +1202,7 @@ namespace VAICOM
             }
             private void Selector_Prev(object sender, MouseButtonEventArgs e)
             {
-                if (State.PRO)
-                {
-                    Selector_Prev();
-                }
+                Selector_Prev();
             }
             public void Selector_Prev()
             {
@@ -1064,10 +1215,7 @@ namespace VAICOM
             }
             private void Selector_Next(object sender, MouseButtonEventArgs e)
             {
-                if (State.PRO)
-                {
-                    Selector_Next();
-                }
+                Selector_Next();
             }
             public void Selector_Next()
             {
@@ -1112,10 +1260,7 @@ namespace VAICOM
                 }
                 else // multi
                 {
-                    if (State.PRO)
-                    {
-                        UI.Playsound.Gum_Soft();
-                    }
+                    UI.Playsound.Gum_Soft();
                 }
             }
             private void Page_Dn(object sender, MouseButtonEventArgs e)
@@ -1149,11 +1294,7 @@ namespace VAICOM
                 }
                 else // multi
                 {
-                    if (State.PRO)
-                    {
-                        UI.Playsound.Gum_Soft();
-                    }
-
+                    UI.Playsound.Gum_Soft();
                 }
 
             }
@@ -1174,10 +1315,7 @@ namespace VAICOM
             }
             private void Dial_Sw_to_Up(object sender, MouseButtonEventArgs e)
             {
-                if (State.PRO)
-                {
-                    Dial_Sw_to_Up();
-                }
+                Dial_Sw_to_Up();
             }
             public void Dial_Sw_to_Up()
             {
@@ -1279,7 +1417,7 @@ namespace VAICOM
                 State.Proxy.Command.SetSessionEnabledByCategory("Keyword Collections", true);
                 State.Proxy.Command.SetSessionEnabledByCategory("Extension packs", true);
 
-                if (State.AIRIOactive && State.activeconfig.ICShotmic) //  
+                if (State.IsCrewHotMicActive()) //  
                 {
                     State.Proxy.State.SetListeningEnabled(true);
                 }
@@ -1291,10 +1429,7 @@ namespace VAICOM
 
             private void Hotmic_Sw_to_Up(object sender, MouseButtonEventArgs e)
             {
-                if (State.PRO)
-                {
-                    Hotmic_Sw_to_Up();
-                }
+                Hotmic_Sw_to_Up();
             }
             public void Hotmic_Sw_to_Up()
             {
@@ -1305,7 +1440,7 @@ namespace VAICOM
                 Settings.ConfigFile.WriteConfigToFile(true);
                 State.Proxy.State.SetListeningEnabled(true);
 
-                if (State.AIRIOactive && State.activeconfig.ICShotmic) //  
+                if (State.IsCrewHotMicActive()) //  
                 {
                     State.Proxy.Command.SetSessionEnabledByCategory("Keyword Collections", true);
                     State.Proxy.Command.SetSessionEnabledByCategory("Extension packs", true);
@@ -1337,7 +1472,7 @@ namespace VAICOM
             }
             public void Toggle_SRS_Mode_On_Init()
             {
-                SRS_Mode_Toggle_On.IsEnabled = State.PRO;
+                SRS_Mode_Toggle_On.IsEnabled = true;
                 if (State.activeconfig.UseSRSmapping)
                 {
                     SRS_Mode_Toggle_On.Visibility = Visibility.Visible;
@@ -1354,7 +1489,7 @@ namespace VAICOM
             }
             public void Toggle_SRS_Mode_Off_Init()
             {
-                SRS_Mode_Toggle_Off.IsEnabled = State.PRO;
+                SRS_Mode_Toggle_Off.IsEnabled = true;
                 if (State.activeconfig.UseSRSmapping)
                 {
                     SRS_Mode_Toggle_Off.Visibility = Visibility.Hidden;
@@ -1402,7 +1537,7 @@ namespace VAICOM
             }
             public void Set_Volume_init()
             {
-                Volume_Knob.IsEnabled = State.chatterthemesactivated;
+                Volume_Knob.IsEnabled = true;
                 Double vol = State.activeconfig.ChatterVolume;
                 RotateTransform RotateTransform = new RotateTransform();
                 RotateTransform.Angle = -150 + 300 * vol;
@@ -1448,7 +1583,7 @@ namespace VAICOM
 
             private void Button_Init_TX1(object sender, EventArgs e)
             {
-                Button_Top_TX1.IsEnabled = State.PRO;
+                Button_Top_TX1.IsEnabled = true;
             }
             private void Button_Press_TX1(object sender, MouseButtonEventArgs e)
             {
@@ -1506,7 +1641,7 @@ namespace VAICOM
 
             private void Button_Init_TX2(object sender, EventArgs e)
             {
-                Button_Top_TX2.IsEnabled = State.PRO;
+                Button_Top_TX2.IsEnabled = true;
             }
             private void Button_Press_TX2(object sender, MouseButtonEventArgs e)
             {
@@ -1564,7 +1699,7 @@ namespace VAICOM
 
             private void Button_Init_TX3(object sender, EventArgs e)
             {
-                Button_Top_TX3.IsEnabled = State.PRO;
+                Button_Top_TX3.IsEnabled = true;
             }
             private void Button_Press_TX3(object sender, MouseButtonEventArgs e)
             {
@@ -1623,7 +1758,7 @@ namespace VAICOM
 
             private void Button_Init_TX4(object sender, EventArgs e)
             {
-                Button_Top_TX4.IsEnabled = State.PRO;
+                Button_Top_TX4.IsEnabled = true;
             }
             private void Button_Press_TX4(object sender, MouseButtonEventArgs e)
             {
@@ -1680,7 +1815,7 @@ namespace VAICOM
 
             private void Button_Init_TX5(object sender, EventArgs e)
             {
-                Button_Top_TX5.IsEnabled = State.PRO;
+                Button_Top_TX5.IsEnabled = true;
             }
             private void Button_Press_TX5(object sender, MouseButtonEventArgs e)
             {
@@ -1737,7 +1872,7 @@ namespace VAICOM
 
             private void Button_Init_TX6(object sender, EventArgs e)
             {
-                Button_Top_TX6.IsEnabled = State.PRO;
+                Button_Top_TX6.IsEnabled = true;
             }
             private void Button_Press_TX6(object sender, MouseButtonEventArgs e)
             {

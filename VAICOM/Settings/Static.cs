@@ -39,6 +39,7 @@ namespace VAICOM
             public static readonly string Alert = "yellow";
             public static readonly string Text = "black";
             public static readonly string Notification = "grey";
+            public static readonly string Debug = "orange";
 
             // deep debug
             public static readonly string Inline = "blank";
@@ -91,8 +92,9 @@ namespace VAICOM
                 {RecipientCategories.cargo,          "Cargo Menu"                            },
                 {RecipientCategories.RIO,            "RIO"                                   },
                 {RecipientCategories.AI_pilot,       "AI Pilot"                              },
+                {RecipientCategories.WSO,            "WSO"                                   },
+                {RecipientCategories.GeorgeCPG,      "George CPG"                            },
                 {RecipientCategories.kneeboard,      "Interactive Kneeboard extension"       },
-                {RecipientCategories.Moose,          "Moose Script Interaction"              },
             };
 
             public static Dictionary<CommandCategories, string> Commands = new Dictionary<CommandCategories, string>()
@@ -121,17 +123,41 @@ namespace VAICOM
                 {CommandCategories.menu,                   "Menu Commands"                 },
                 {CommandCategories.cargocontrol,           "Cargo Menu Commands"           },
                 {CommandCategories.special,                "Special Commands"              },
-                {CommandCategories.RIO,                    "F-14 AI RIO"                   },
-                {CommandCategories.RIO_menu,               "F-14 AI RIO | Menu Control"    },
-                {CommandCategories.RIO_radar,              "F-14 AI RIO | Radar"           },
-                {CommandCategories.RIO_weapons,            "F-14 AI RIO | Weapons"         },
-                {CommandCategories.RIO_radio,              "F-14 AI RIO | Radio"           },
-                {CommandCategories.RIO_utility,            "F-14 AI RIO | Utility"         },
-                {CommandCategories.RIO_defensive,          "F-14 AI RIO | Defensive"       },
-                {CommandCategories.RIO_misc,               "F-14 AI RIO | Misc"            },
-                {CommandCategories.AI_pilot,               "F-14 AI Pilot"                 },
-                {CommandCategories.kneeboard,              "Interactive Kneeboard extension"},
-                {CommandCategories.Moose,                  "Moose Script | Ops"},
+                {CommandCategories.RIO,                         "F-14 AI RIO"                   },
+                {CommandCategories.RIO_menu,                    "F-14 AI RIO | Menu Control"    },
+                {CommandCategories.RIO_radar,                   "F-14 AI RIO | Radar"           },
+                {CommandCategories.RIO_lantirn,                 "F-14 AI RIO | LANTIRN"         },
+                {CommandCategories.RIO_weapons,                 "F-14 AI RIO | Weapons"         },
+                {CommandCategories.RIO_radio,                   "F-14 AI RIO | Radio"           },
+                {CommandCategories.RIO_dlink,                   "F-14 AI RIO | D-Link"          },
+                {CommandCategories.RIO_utility,                 "F-14 AI RIO | Nav/Utility"     },
+                {CommandCategories.RIO_defensive,               "F-14 AI RIO | Defensive"       },
+                {CommandCategories.RIO_misc,                    "F-14 AI RIO | Misc"            },
+                {CommandCategories.AI_pilot,                    "F-14 AI Pilot"                 },
+                {CommandCategories.AH64D_George,                "AH-64D AI"                     },
+                {CommandCategories.AH64D_George_roe,            "AH-64D AI | ROE"               },
+                {CommandCategories.AH64D_George_CPG,            "AH-64D AI CP/G"                },
+                {CommandCategories.AH64D_George_CPG_startup,    "AH-64D AI CP/G | Startup"      },
+                {CommandCategories.AH64D_George_CPG_search,     "AH-64D AI CP/G | Search"       },
+                {CommandCategories.AH64D_George_CPG_sensors,    "AH-64D AI CP/G | Sensors"      },
+                {CommandCategories.AH64D_George_CPG_targets,    "AH-64D AI CP/G | Targets"      },
+                {CommandCategories.AH64D_George_CPG_weapons,    "AH-64D AI CP/G | Weapons"      },
+                {CommandCategories.AH64D_George_PLT,            "AH-64D AI Pilot"               },
+                {CommandCategories.AH64D_George_PLT_ground,     "AH-64D AI Pilot | Ground"      },
+                {CommandCategories.AH64D_George_PLT_hover,      "AH-64D AI Pilot | Hover"       },
+                {CommandCategories.AH64D_George_PLT_flight,     "AH-64D AI Pilot | Flight"      },
+                {CommandCategories.AH64D_George_PLT_combat,     "AH-64D AI Pilot | Combat"      },
+                {CommandCategories.AH64D_George_PLT_defensive,  "AH-64D AI Pilot | Defensive"   },
+                {CommandCategories.WSO,                         "F-4E AI WSO"                   },
+                {CommandCategories.WSO_navigation,              "F-4E AI WSO | Navigation"      },
+                {CommandCategories.WSO_radio,                   "F-4E AI WSO | Radio"           },
+                {CommandCategories.WSO_radar,                   "F-4E AI WSO | Radar"           },
+                {CommandCategories.WSO_weapons,                 "F-4E AI WSO | Weapons"         },
+                {CommandCategories.WSO_defensive,               "F-4E AI WSO | Defensive"       },
+                {CommandCategories.WSO_crew,                    "F-4E AI WSO | Crew Control"    },
+                {CommandCategories.WSO_groundcrew,              "F-4E AI WSO | Ground Crew"     },
+                {CommandCategories.WSO_misc,                    "F-4E AI WSO | Misc"            },
+                {CommandCategories.kneeboard,                   "Interactive Kneeboard extension" },
             };
         }
 
@@ -146,7 +172,7 @@ namespace VAICOM
                 { "database",   "Database"  },
                 { "profiles",   "Profiles"  },
                 { "export",     "Export"    },
-                //{ "extensions", "Extensions"}, //Extensions folder no longer required
+                { "documentation", "Documentation" },
             };
 
         }

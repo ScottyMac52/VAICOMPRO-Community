@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Windows.Forms;
+using VAICOM.Extensions.AICPG;
 using VAICOM.Extensions.Kneeboard;
 using VAICOM.Extensions.RIO;
 using VAICOM.PushToTalk;
@@ -19,12 +20,17 @@ namespace VAICOM
 
             public static bool DetectNewMission()
             {
+                bool newmissiondetect = ((State.previousstate.id != State.currentstate.id) ||
+                                         (State.previousstate.playerunitid != State.currentstate.playerunitid) ||
+                                         (State.previousstate.missiontitle != State.currentstate.missiontitle) ||
+                                         (State.previousstate.easycomms != State.currentstate.easycomms));
 
-                bool newmissiondetect = ((State.previousstate.id != State.currentstate.id) || (State.previousstate.playerunitid != State.currentstate.playerunitid) || (State.previousstate.missiontitle != State.currentstate.missiontitle) || (State.previousstate.easycomms != State.currentstate.easycomms));
                 if (!newmissionflag && newmissiondetect)
                 {
                     Log.Write("------------------------------------------", Colors.Message);
                     Log.Write("DCS mission | " + State.currentstate.missiontitle, Colors.Message);
+                    //Log.Write($"Mission restart detected. Previous State: {State.previousstate.id}, Current State: {State.currentstate.id}", Colors.Debug);
+
                     State.dcsrunning = true;
                     newmissionflag = true;
                     return true;
@@ -51,14 +57,15 @@ namespace VAICOM
 
             public static void InitNewMission()
             {
+                Log.Write("Initializing new mission...", Colors.Text);
 
                 State.allowairioswitching = false;
                 State.beaconlocked = State.oneradioactive;
                 State.ResetSelectedUnits();
+                State.ResetTXLinkRuntimeState();
                 State.menuauximported = false;
                 Extensions.RIO.helper.showingjestermenu = false;
 
-                ValidateMultiPlayer();
                 DisplayCurrentModule();
                 ScanNewTheater();
 
@@ -66,67 +73,80 @@ namespace VAICOM
                 State.lastmessagelog = "";
                 State.nineline = "";
 
+                State.F14WheelChocksState = State.WheelChocksState.Unknown;
+                State.F14WheelChocksStateAssumed = false;
+                if (State.IsAirioTomcatModule())
+                {
+                    State.F14WheelChocksState = State.WheelChocksState.On;
+                    State.F14WheelChocksStateAssumed = true;
+                    Log.Write("F-14 wheel chocks state initialized to ON (assumed).", Colors.Text);
+                }
+
+                if (State.IsAH64D)
+                {
+                    AH64GeorgeState.InitializeState();
+                }
+
                 tables.resetriomenustate();
                 helper.getAGweaponsstate();
 
-                // set homebase pos for AOCS
+                Log.Write("Resetting home base location.", Colors.Text);
                 homebaselocation = new Vector();
                 try
                 {
                     homebaselocation = State.currentstate.availablerecipients["ATC"][0].pos;
                 }
-                catch
+                catch (Exception ex)
                 {
+                    Log.Write($"Failed to set home base location: {ex.Message}", Colors.Warning);
                 }
 
-                // reset listen states
                 PTT.PTT_Manage_Listen_States_OnPressRelease(false, false);
 
-                // Chatter Init
                 try
                 {
                     Extensions.Chatter.AudioTimer.Chatter_Initialize();
                 }
-                catch
+                catch (Exception ex)
                 {
-                    Log.Write("Chatter theme could not be initialized.", Colors.Text);
+                    Log.Write($"Chatter theme initialization failed: {ex.Message}", Colors.Warning);
                 }
 
-                // AOCS auto brief
                 try
                 {
-                    if (State.PRO && State.activeconfig.AutoBrief)
+                    if (State.activeconfig.AutoBrief)
                     {
                         Extensions.AOCS.AOCSProvider.AOCS_ReadBriefing(true);
                     }
                 }
-                catch
+                catch (Exception ex)
                 {
-                    Log.Write("Briefing readout could not be initialized.", Colors.Text);
+                    Log.Write($"Briefing readout initialization failed: {ex.Message}", Colors.Warning);
                 }
 
-                // GUI update
                 GUI_InitNewMission();
 
                 try
                 {
                     Client.DcsClient.UpdateRIOState();
                 }
-                catch
+                catch (Exception ex)
                 {
+                    Log.Write($"Failed to update RIO state: {ex.Message}", Colors.Warning);
                 }
 
-                // reset kneeboard contents
                 try
                 {
                     State.KneeboardState = new KneeboardState();
                     State.kneeboardcurrentbuffer = "";
-                    State.Proxy.Dictation.ClearBuffer(false, out String Message2);
+                    State.Proxy.Dictation.ClearBuffer(false, out string Message2);
                 }
-                catch
+                catch (Exception ex)
                 {
-
+                    Log.Write($"Failed to reset kneeboard contents: {ex.Message}", Colors.Warning);
                 }
+
+                Log.Write("New mission initialization complete.", Colors.Text);
             }
         }
     }

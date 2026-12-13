@@ -1,0 +1,13 @@
+{
+  "airports": [
+    "PGUA",
+    "PGUM",
+    "PGWT"
+  ],
+  "airportNames": {
+    "PGUA": "Andersen AFB",
+    "PGUM": "Antonio B. Won Pat Intl",
+    "PGWT": "Tinian Intl"
+  },
+  "provider": "mock"
+}

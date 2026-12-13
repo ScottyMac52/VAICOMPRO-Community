@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace VAICOM
@@ -13,6 +13,7 @@ namespace VAICOM
             {
                 public int deviceid;
                 public bool isavailable;
+                public bool isselected;
                 public string displayName;
                 public bool AM;
                 public bool FM;
@@ -84,6 +85,7 @@ namespace VAICOM
                 public int index;
                 public int id_;
                 public string callsign;
+                public string typename;
                 public int range;
                 public Vector pos;
                 public string reccat;
@@ -93,6 +95,10 @@ namespace VAICOM
                 public string freq;
                 public List<string> altfreq;
                 public string mod;
+                public string tacan;
+                // This is currently unused and will be used in the future
+                //public string unitdiagnostics;
+                public string tacanprobe;
                 public string status;
                 public bool ishuman;
                 public bool allowtuning;
@@ -185,14 +191,11 @@ namespace VAICOM
             public class DcsOptions
             {
                 public DcsSoundConfig sound;
-                public DcsPluginsConfig plugins;
 
                 public DcsOptions()
                 {
                     sound = new DcsSoundConfig();
-                    plugins = new DcsPluginsConfig();
                 }
-
             }
 
             public class TomcatState
@@ -204,12 +207,26 @@ namespace VAICOM
                 public bool amt;
                 public double tcn;
                 public bool ics;
+                public double f4ePilotIcs;
+                public double f4eSeat;
+                public double ah64seat;
                 public bool sngl;
                 public bool jmr;
                 public bool AM182;
                 public bool ejsn;
                 public int markers;
+                public List<MapMarkerState> markerdetails;
+            }
 
+            public class MapMarkerState
+            {
+                public int id;
+                public string text;
+                public string author;
+                public int coalition;
+                public double x;
+                public double y;
+                public double z;
             }
 
             public class payloadcannon
@@ -273,6 +290,12 @@ namespace VAICOM
                 public string missiontitle;
                 public string missionbriefing;
                 public string missiondetails;
+                public object missiondrawings;
+                public string md_transferid;
+                public int? md_partindex;
+                public int? md_partcount;
+                public string md_part;
+                public double? fuel_unit_mass_max;
 
                 public double timer;
                 public double tod;
@@ -294,12 +317,16 @@ namespace VAICOM
 
                 public ServerAuxmenu menuaux;
                 public ServerAuxmenu menucargo;
-                public ServerAuxmenu menumoose; //add Moose
 
                 public object mission;
                 public object missioncmds;
+                public string metar;
+                public Dictionary<string, string> atcmetars;
+                public Dictionary<string, string> atcicaotypes;
+                public object diagnostics;
 
                 public int intercom;
+                public string selectedradio;
                 public List<RadioDevice> radios;
 
                 public Dictionary<string, List<DcsUnit>> availablerecipients;
@@ -318,11 +345,11 @@ namespace VAICOM
                         {"ATC",     new List<DcsUnit>()},
                         {"AWACS",   new List<DcsUnit>()},
                         {"Tanker",  new List<DcsUnit>()},
+                        {"Opposition", new List<DcsUnit>()},
                         {"Crew",    new List<DcsUnit>()},
                         {"Aux",     new List<DcsUnit>()},
                         {"Cargo",   new List<DcsUnit>()},
                         {"Allies",  new List<DcsUnit>()},
-                        {"Moose",   new List<DcsUnit>()}, // Add Moose
                     };
                     TACANunits = new List<DcsUnit>();
                     DLunits = new List<DcsUnit>();
@@ -330,8 +357,10 @@ namespace VAICOM
                     radios = new List<RadioDevice>();
                     menuaux = null;
                     menucargo = null;
-                    menumoose = null; //Add moose
                     mission = null;
+                    missiondrawings = null;
+                    atcmetars = new Dictionary<string, string>();
+                    atcicaotypes = new Dictionary<string, string>();
                     bpos = new Vector(); // added
                     cpos = new campos();
                     options = new DcsOptions();
@@ -375,22 +404,32 @@ namespace VAICOM
                 public campos cpos;
                 public string fsmstate;
                 public int intercom;
+                public string selectedradio;
                 public List<RadioDevice> radios;
 
                 public string missiontitle;
                 public string missionbriefing;
                 public string missiondetails;
+                public object missiondrawings;
+                public string md_transferid;
+                public int? md_partindex;
+                public int? md_partcount;
+                public string md_part;
+                public double? fuel_unit_mass_max;
 
                 public object mission;
                 public object missioncmds;
+                public string metar;
+                public Dictionary<string, string> atcmetars;
+                public Dictionary<string, string> atcicaotypes;
+                public object diagnostics;
 
                 public Dictionary<string, List<DcsUnit>> availablerecipients;
 
                 public ServerAuxmenu menuaux;
                 public ServerAuxmenu menucargo;
-                public ServerAuxmenu menumoose; //add moose
 
-
+                public bool completed;
             }
 
         }

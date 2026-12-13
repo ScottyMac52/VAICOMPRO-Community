@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using VAICOM.Extensions.RIO;
 using VAICOM.Products;
 using VAICOM.Static;
 
@@ -15,6 +16,103 @@ namespace VAICOM
 
         public partial class Common
         {
+
+            public static bool IsF14RioSeatActive()
+            {
+                if (State.currentmodule == null || !State.currentmodule.Id.Equals("F-14", StringComparison.OrdinalIgnoreCase))
+                {
+                    return false;
+                }
+
+                try
+                {
+                    return tables.menustate[tables.menucats.PLAYERSEAT].Equals(tables.menustates.RIO);
+                }
+                catch
+                {
+                    return false;
+                }
+            }
+
+            public static bool IsF4EWsoSeatActive()
+            {
+                if (!State.IsF4E)
+                {
+                    return false;
+                }
+
+                try
+                {
+                    if (State.currentstate != null && State.currentstate.riostate != null)
+                    {
+                        double seatValue = State.currentstate.riostate.f4eSeat;
+                        if (seatValue < 0)
+                        {
+                            return false;
+                        }
+
+                        const double wsoSeatValue = 0.0;
+                        const double pilotSeatValue = 0.1;
+                        const double seatTolerance = 0.03;
+
+                        if (Math.Abs(seatValue - wsoSeatValue) <= seatTolerance)
+                        {
+                            return true;
+                        }
+
+                        if (Math.Abs(seatValue - pilotSeatValue) <= seatTolerance)
+                        {
+                            return false;
+                        }
+
+                        return seatValue < ((wsoSeatValue + pilotSeatValue) * 0.5);
+                    }
+                }
+                catch
+                {
+                }
+
+                return false;
+            }
+
+            public static bool IsAH64PilotSeatActive()
+            {
+                if (!State.IsAH64D)
+                {
+                    return false;
+                }
+
+                return State.currentstate != null
+                    && State.currentstate.riostate != null
+                    && State.currentstate.riostate.ah64seat == 0;
+            }
+
+            public static string GetCurrentModuleDisplayText() //change to module name + alias, and if F-14, add RIO or Pilot as appropriate.
+            {
+                if (State.currentmodule == null || State.currentmodule.Name.Equals("----"))
+                {
+                    return "";
+                }
+
+                if (State.currentmodule.Id.Equals("F-14", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (State.currentstate.id.Equals("F-14BU", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return IsF14RioSeatActive() ? "F-14B(U) Tomcat RIO" : "F-14B(U) Tomcat Pilot";
+                    }
+                    else
+                    {
+                        return IsF14RioSeatActive() ? "F-14A/B Tomcat RIO" : "F-14A/B Tomcat Pilot";
+                    }
+                }
+
+                if (State.IsF4E)
+                {
+                    return IsF4EWsoSeatActive() ? "F-4E Phantom II WSO" : "F-4E Phantom II Pilot";
+                }
+
+                return State.currentmodule.Name + " " + State.currentmodule.Alias;
+            }
 
             public static string RemoveDigits(string q)
             {
@@ -72,7 +170,7 @@ namespace VAICOM
 
             public static string RemoveIllegalCharsForDB(string inputstr)
             {
-                string outputstr = inputstr.Replace("{", "").Replace("}", "").Replace("[", "").Replace("]", "").Replace("@", "").Replace("$", "").Replace("#", "").Replace(";", "").Replace(":", "").Replace("\"", "").Replace("\'", "");
+                string outputstr = inputstr.Replace("{", "").Replace("}", "").Replace("[", "").Replace("]", "").Replace("@", "").Replace("$", "").Replace("#", "").Replace(";", "").Replace(":", "").Replace("\"", "").Replace("\'", "").Replace("!", "").Replace(".", "");
 
                 if (!outputstr.Contains("*"))
                 {

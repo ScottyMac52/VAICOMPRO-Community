@@ -193,6 +193,8 @@ namespace VAICOM
                 { "Request Startup",        "requestenginesstart"   },
                 { "Request Hover",          "requesthover"          },
                 { "Request Taxi to Runway", "requesttaxitorunway"   },
+                { "Request Taxi for Takeoff","requesttaxitorunway"  },
+                { "Taxi Clearance",         "requesttaxitorunway"   },
                 { "Request Takeoff",        "requesttakeoff"        },
                 { "Request Departure",      "requesttakeoff"        },
                 { "Ready for Takeoff",      "requesttakeoff"        },
@@ -208,9 +210,7 @@ namespace VAICOM
                 { "Inbound for Landing",    "inbound"               },
                 { "Abort Inbound",          "abortinbound"          },
                 { "Cancel Approach",        "abortinbound"          },
-                { "Request Landing",        "requestlanding"        },
-                { "Request Taxi for Takeoff","reqtaxifortakeoff"    },
-                { "Taxi Clearance",          "reqtaxifortakeoff"    },
+                { "Request Landing",        "requestlanding"        },                
                 { "Request Taxi to Parking","reqtaxitoparking"      },
                 { "For parking Stand",      "reqtaxitoparking"      },
                 { "Inbound Straight",       "inboundstraight"       },
@@ -332,6 +332,8 @@ namespace VAICOM
                 { "Start valve Open",       "applyair"              },
                 { "External Air On",        "applyair"              },
                 { "Request Repair",         "requestrepair"         },
+                { "Open DTC Manager",       "opendtcmanager"        },
+                { "Open DTC Editor",        "opendtcmanager"        },
                 { "Stow the Boarding Ladder","stowboardingladder"   },
                 { "Run Inertial Starter",   "runinertialstarter"    },
                 { "Request HMD",            "requesthmd"            },
@@ -401,12 +403,14 @@ namespace VAICOM
                 
                 { "Established" ,              "wMsgLeaderEsteblished"                 },
                 { "Commencing" ,               "wMsgLeaderCommencing"                  },// CASE III
-                { "Checking In" ,              "wMsgLeaderCheckingIn"                  },// CASE III //fixed? Pene testing
+                { "Checking In" ,              "wMsgLeaderCheckingIn"                  },// CASE III 
                 { "Approach Check In" ,        "wMsgLeaderCheckingIn"                  }, //forced
                 { "Platform" ,                 "wMsgLeaderPlatform"                    },// CASE III
 
                 { "Needles" ,                  "wMsgLeaderSayNeedle"                   }, // forced add
-
+                { "Up and On" ,                "wMsgLeaderSayNeedle"                   },
+                { "Up and Right" ,             "wMsgLeaderSayNeedle"                   },
+                { "Up and Left" ,              "wMsgLeaderSayNeedle"                   },
 
                 { "Meatball" ,                 "wMsgLeaderBall"                        },// CASE I //forced
 
@@ -453,9 +457,10 @@ namespace VAICOM
                 { "Take Twelve",            "menu12"                },
 
                 // special
-                { "Switch",                "switch"                },
+                { "Switch",                 "switch"                },
                 { "Select",                 "select"                },
                 { "Options",                "options"               },
+                { "View Loadout",           "loadout"               },
 
                 // aocs
                 { "Interrogate",            "state"                 },
@@ -470,6 +475,8 @@ namespace VAICOM
                 { "Correction",            "wMsgKneeboardCorrection"      },
                 { "Show Log",              "wMsgKneeboardShowLog"         },
                 { "Show Tasking Order",    "wMsgKneeboardShowLog"         },
+                { "Show Next Tab",         "wMsgKneeboardNextTab"         },
+                { "Show Previous Tab",     "wMsgKneeboardPreviousTab"     },
 
                 { "Page",                  "wMsgShowKneeboardTab"         },
 
@@ -483,6 +490,7 @@ namespace VAICOM
                 { "Inbound Mother Request Marshal",  "Action Request Marshal"                          },
                 { "Airboss Commencing",              "Action Request Commence"                         },
                 { "Proceeding Initial",              "Action Request Commence"                         },
+                { "Passing Platform",                "Action Request Commence"                         },
                 { "Airboss Request the tanker",      "Action Request Refueling"                        },
                 { "Request To Hit the tanker",       "Action Request Refueling"                        },
                 { "Airboss Spinning",                "Action Spinning"                                 },
@@ -505,9 +513,10 @@ namespace VAICOM
                 { "Airboss Show Greenie Board",      "Action Greenie Board"                            },
                 { "Airboss Show my Grades",          "Action My LSO Grades"                            },
                 { "Airboss show last debrief",       "Action Last Debrief"                             },
-                { "Airboss Briefing ",               "Action Carrier Info"                             },
+                { "Airboss Information",             "Action Carrier Info"                             },
                 { "Airboss Weather",                 "Action Weather Report"                           },
                 { "Airboss Set our Group ",          "Action Set Section"                              },
+                { "Airboss Set our Section",         "Action Set Section"                              },
                 { "Airboss Display Marshal Queue",   "Action Marshal Queue"                            },
                 { "Airboss Display Pattern Queue",   "Action Pattern Queue"                            },
                 { "Airboss Display Waiting Queue",   "Action Waiting Queue"                            },
@@ -522,8 +531,9 @@ namespace VAICOM
                 { "I'll be marking orange",          "Action Orange Smoke"                             },
                 { "I'll be marking red",             "Action Red Smoke"                                },
                 { "I'll be marking white",           "Action White Smoke"                              },
+                { "Range Weather",                   "Action Weather Report"                           },
                     
-                    // Moose AWACS TODO
+                    // Moose AWACS
                 { "Chalice Checking In",             "Action Check In"                                 }, // difficult due to conflicts with DCS aliases.
                 { "Chalice Say Bogey Dope",          "Action Bogey Dope"                               }, 
                 { "Chalice Say Picture",             "Action Picture"                                  }, 
@@ -541,18 +551,81 @@ namespace VAICOM
                 //{ "Place Holder",                    "Place Holder"                                  }, //Hound is tricky due to the number of dynamic commands what is important?
                 //{ "Place Holder",                    "Place Holder"                                  },
 
-                // AI_ATC
-                    //Ground
-                { "Request To Start Engines",       "Action Request Engine Start"                     }, //used in Imported script Dynamic F10 menu Commands for the AI_ATC project
-                { "Engine Start",                   "Action Request Engine Start"                     }, //These aliases must be unique and different from the standard DCS aliases!!
-                { "Requesting Start",               "Action Request Engine Start"                     },
-                { "Requesting Taxi Clearance",      "Action Request Taxi Clearance"                   } ,
-                { "Requesting Taxi to Active",      "Action Request Taxi Clearance"                   },
-                { "Taxi to Active",                 "Action Request Taxi Clearance"                   },
-                { "Clear of Runway",                "Action Taxi to Parking"                          },
-                { "Ground with you",                "Action Taxi to Parking"                          },
+                // Campaign Pacific Sentry 25 WIP
+                //M01 Fly to Gyam by Viper
+                { "I can find parking",                  "Action I can find parking"                     }, //used in Imported script Dynamic F10 menu Commands for the Sentry Pacific Campaign
+                { "Request assistance",                  "Action Request assistance"                     }, //These aliases must be unique and different from the standard DCS aliases!!
+                //M02 A Red Horizon
+                { "I don't see any cruise missiles",     "Action I dont see any cruise missiles"         }, //used in Imported script Dynamic F10 menu Commands for the Sentry Pacific Campaign
+                { "Yes I see cruise missiles",           "Action Yes I see cruise missiles"              }, //These aliases must be unique and different from the standard DCS aliases!!
+                { "Captured Bogey Bull 045 120",         "Action Captured Bogey Bull 045/120"            },
+                { "Captured Bogey Bull 055 180",         "Action Captured Bogey Bull 055/180"            },
+                { "Venom is Bingo Fuel and need to RTB", "Action Venon is Bingo Fuel and need to RTB"    },
+                { "Venom is emergency fuel",             "Action Venom is emergency fuel"                },
+                { "Venom min fuel we can hold",          "Action Venom min fuel we can hold"             },
+                //M03 A Red Horizon
+                { "Send It",                             "Action Send it"                                },
+                { "Say again nine line",                 "Action Say again nine line"                    },
+                { "Sorry no gas",                        "Action Sorry no gas"                           },
+                { "Sure thing",                          "Action Sure thing"                             },
+                //M04 Sprung A Leak
+                { "Review Mission",                      "Action Review Mission"                         },
+                { "Skip It",                             "Action Skip It"                                },
+                //M10 Laying It All Out There
+                { "Tiny go to Alpha",                    "Action Tiny go to Alpha"                       },
+                { "Tiny rejoin",                         "Action Tiny rejoin"                            },
+                //M11 Work Hard,Play hard
+                { "Incentive Ride Over Testing Only",    "Action INCENTIVE RIDE OVER TESTING ONLY"       }, 
+                
+                // Campaign Pacific Sentry 26 WIP
 
-                    //Clearance Delivery
+                //M03 Vote for Pedro
+                { "Talon Bravo authenticates good",      "Action Talon Bravo authenticates good"           },
+                { "Talon Bravo authenticates bad",       "Action Talon Bravo authenticates bad"            },
+                { "Talon Alpha authenticates good",      "Action Talon Alpha authenticates good"           },
+                { "Talon Alpha authenticates bad",       "Action Talon Alpha authenticates bad"            },
+
+                //M05 Hog Litening Viper Thunder
+                { "I will sink ship",                   "Action I will sink ship"                         },
+                { "You sink ship",                      "Action You sink ship"                            },
+                { "Explode ship",                       "Action Explode ship"                             },
+
+                //M06 Contested Waters
+                { "I will hit fast boat",               "Action I will hit fast boat"                     },
+                { "You hit fast boat",                  "Action You hit fast boat"                        },
+
+                //M07 The Show Must Go On
+                { "Recommend weather cancel",           "Action Recommend weather cancel"                 },
+                { "Recommend low war",                  "Action Recommend low war"                        },
+                { "Recommend high war",                 "Action Recommend high war"                       },
+                { "Call in Bone One",                   "Action Call in Bone One"                         },
+                { "Call in Devil Dog",                  "Action Call in Devil Dog"                        },
+                { "I will hit trucks",                  "Action I will hit trucks"                        },
+                { "Dozer hit trucks",                   "Action Dozer hit trucks"                         },
+
+                //M08 Sails Calls, Wrong Number
+                { "Fast boat moving south",             "Action Fast boat moving south"                   },
+                { "Both boats moving north",            "Action Both boats moving north"                  },
+
+                //M09 Hot Start, Hotter DZ
+                { "Give tower excuse",                  "Action Give tower excuse"                        },
+                { "Tell tower the truth",               "Action Tell tower the truth"                     },
+
+                //M10 Snake Eaters in Paradise
+                { "Return south",                       "Action Return south"                             },
+                { "Stay here",                          "Action Stay here"                                },
+
+                //M11 Check Out before Checking Out
+                { "Tally wingloon drone",               "Action Tally wingloon drone"                     },
+                { "Tally lost caravan",                 "Action Tally lost caravan"                       },
+
+                // AI_ATC
+                        // Transition Repeat Last
+                                                                                                          //used in Imported script Dynamic F10 menu Commands for the AI_ATC project
+                { "Say Again last",                 "Action Repeat last transmission"                 }, //These aliases must be unique and different from the standard DCS aliases!!
+
+                       //Clearance Delivery
+                        //IFR Sub menu
                 { "Request a FLEX NORTH",           "Action FLEX NORTH"                               },
                 { "Request FLEX NORTH Transition",  "Action FLEX NORTH"                               },
                 { "Request a FLEX WEST",            "Action FLEX WEST"                                },
@@ -566,19 +639,103 @@ namespace VAICOM
                 { "Request a fighter Seven",        "Action FYTTR 7"                                  },
                 { "Request I F R fighter Seven",    "Action FYTTR 7"                                  },
                 { "Request a Mesa Eight",           "Action MORMON MESA 8"                            },
-                { "Request I F R Mesa Eight",       "Action MORMON MESA 8"                            },
-                { "Say Again last",                 "Action Repeat last transmission"                 },
+                { "Request I F R Mesa Eight",       "Action MORMON MESA 8"                            }, 
+                { "Request Clearance I F R",        "Action IFR"                                      }, //Andersen
+                        //VFR Sub Menu
+                { "Request V F R for GASS PEAK",    "Action GASS_PEAK"                                },
+                { "Request V F R for DRY LAKE",     "Action DRY_LAKE"                                 },
+                { "Request V F R for RED HORSE",    "Action RED_HORSE"                                },
+                { "Request V F R for SUNRISE",      "Action SUNRISE"                                  },
+                { "Request Clearance V F R",        "Action VFR"                                      }, //Andersen
+
+                        //Clearance Readback
+                { "Squawk One Zero Zero One",       "Action Squawk 1001"                              },
+                { "Squawk Two Zero Zero One",       "Action Squawk 2001"                              },
+                { "Squawk Three Zero Zero One",     "Action Squawk 3001"                              },
+                { "Squawk Four Zero Zero One",      "Action Squawk 4001"                              },
+                { "Squawk Five Zero Zero One",      "Action Squawk 5001"                              },
+                { "Squawk Six Zero Zero One",       "Action Squawk 6001"                              },
+                { "Squawk Seven Zero Zero One",     "Action Squawk 7001"                              },
+
+                    //Ground
+                { "Request To Start Engines",       "Action Request Engine Start"                     },
+                { "Engine Start",                   "Action Request Engine Start"                     },
+                { "Requesting Start",               "Action Request Engine Start"                     },
+                { "Request Engine Start",           "Action Request Engine Start"                     },
+                { "Requesting Taxi Clearance",      "Action Request Taxi Clearance"                   } ,
+                { "Request Taxi clearance",          "Action Request Taxi Clearance"                   },
+                { "Requesting Taxi to Active",      "Action Request Taxi Clearance"                   },
+                { "Taxi to Active",                 "Action Request Taxi Clearance"                   },
+                { "Clear of Runway",                "Action Taxi to Parking"                          },
+                { "Ground with you",                "Action Taxi to Parking"                          },                
+                { "Taxi to Parking",                "Action Taxi to Parking"                          },                    
 
                     //Tower
-                { "Clearance to Cross three Right", "Action Request clearance to cross 03R"           },
-                { "Clearance to Cross three Left",  "Action Request clearance to cross 03L"           },
+                      //Runway Crossing Nellis
+                { "Clearance to Cross three Right", "Action Request clearance to cross 03R"           }, //Nellis
+                { "Clearance to Cross three Left",  "Action Request clearance to cross 03L"           }, //Nellis
+                { "Clearance to Cross Two One Left","Action Request clearance to cross 21L"           }, //Nellis
+                { "Clearance to Cross Two One Right","Action Request clearance to cross 21R"          }, //Nellis
+
+                     //Runway Crossing Andersen
+                { "Clearance to Cross Six Left",    "Action Request clearance to cross 06L"           }, //Andersen
+                { "Clearance to Cross Six Right",   "Action Request clearance to cross 06R"           }, //Andersen
+                { "Clearance to Cross Two Four Left", "Action Request clearance to cross 24L"         }, //Andersen
+                { "Clearance to Cross Two Four Right","Action Request clearance to cross 24R"         }, //Andersen
+
+                    //Rotary Specific
+                { "Request Hover check",            "Action Request Hover check"                      },
+                { "Request Takeoff from parking",   "Action Request Takeoff from parking"             },
+
+                    //Takeoff
                 { "Requesting Takeoff Clearance",   "Action Request Takeoff"                          },
                 { "Ready in turn",                  "Action Request Takeoff"                          },
                 { "Ready at the Hold",              "Action Request Takeoff"                          },
+                
+                    //Request Unrestricted climb
+                { "Requesting Unrestricted Climb 5000",                               "Action 5000"   },
+                { "Requesting Unrestricted Climb 6000",                               "Action 6000"   },
+                { "Requesting Unrestricted Climb 7000",                               "Action 7000"   },
+                { "Requesting Unrestricted Climb 8000",                               "Action 8000"   },
+                { "Requesting Unrestricted Climb 9000",                               "Action 9000"   },
+                { "Requesting Unrestricted Climb 10000",                              "Action 10000"  },
+                { "Requesting Unrestricted Climb 11000",                              "Action 11000"  },
+                { "Requesting Unrestricted Climb 12000",                              "Action 12000"  },
+                { "Requesting Unrestricted Climb 13000",                              "Action 13000"  },
+                { "Requesting Unrestricted Climb 14000",                              "Action 14000"  },
+                { "Requesting Unrestricted Climb 15000",                              "Action 15000"  },
+                { "Requesting Unrestricted Climb 16000",                              "Action 16000"  },
+                { "Requesting Unrestricted Climb 17000",                              "Action 17000"  },
+                { "Requesting Unrestricted Climb One Eight Zero",                     "Action FL180"  },
+                { "Requesting Unrestricted Climb One Nine Zero",                      "Action FL190"  },
+                { "Requesting Unrestricted Climb Two Zero Zero",                      "Action FL200"  },
+                { "Requesting Unrestricted Climb Two One Zero",                       "Action FL210"  },
+                { "Requesting Unrestricted Climb Two Two Zero",                       "Action FL220"  },
+                { "Requesting Unrestricted Climb Two Three Zero",                     "Action FL230"  },
+                { "Requesting Unrestricted Climb Two Four Zero",                      "Action FL240"  },
+                { "Requesting Unrestricted Climb Two Five Zero",                      "Action FL250"  },
+                { "Requesting Unrestricted Climb Two Six Zero",                       "Action FL260"  },
+                { "Requesting Unrestricted Climb Two Seven Zero",                     "Action FL270"  },
+                { "Requesting Unrestricted Climb Two Eight Zero",                     "Action FL280"  },
+                { "Requesting Unrestricted Climb Two Nine Zero",                      "Action FL290"  },
+                { "Requesting Unrestricted Climb Three Zero Zero",                    "Action FL300"  },
+                { "Requesting Unrestricted Climb Three One Zero",                     "Action FL310"  },
+                { "Requesting Unrestricted Climb Three Two Zero",                     "Action FL320"  },
+                { "Requesting Unrestricted Climb Three Three Zero",                   "Action FL330"  },
+                { "Requesting Unrestricted Climb Three Four Zero",                    "Action FL340"  },
+                     //Tower Landing Sub Menu
                 { "Request Straight In",            "Action Straight In"                              },
                 { "Request Overhead",               "Action Overhead"                                 },
+                { "Simulated Flame Out",            "Action SFO"                                      },// Simulated Flameout 
+                { "P A R Rollout",                  "Action PAR"                                      },// Precision Approach Radar
+                { "I L S Final",                    "Action ILS"                                      },
+                    //Tower Options Sub Menu
+                { "Request Low Approach",           "Action Low Approach"                             },
                 { "Request back to departure",      "Action Request Departure"                        },
+                { "Request Back to Radar",          "Action Request Back to Radar"                    },
                 { "Request Instrument Final",       "Action Instrument Straight In"                   },
+                
+                    //Tower Report responses
                 { "Five Miles To land",             "Action Full Stop"                                },
                 { "Five Miles Touch and Go",        "Action Touch and Go"                             },
                 { "Five Miles Request low approach","Action Low Approach"                             },
@@ -587,83 +744,247 @@ namespace VAICOM
                 { "Base Request low approach",      "Action Low Approach"                             },
                 { "Request Closed traffic",         "Action Request closed traffic"                   },
                 { "Making Missed Approach",         "Action Missed Approach"                          },
-                { "Request Back to Radar",          "Action Request Back to Radar"                    },
                 { "Request DUCK",                   "Action Request DUCK"                             },
                 { "Request FLEX",                   "Action Request FLEX"                             },
                 { "Passing DUCK",                   "Action Report DUCK"                              },
+                { "Passing FLEX",                   "Action Report FLEX"                              },
+                { "High Key",                       "Action Report High Key"                          },//use with Simulated Flameout
+                { "Low Key",                        "Action Report Low Key"                           },//use with Simulated Flameout
+
+                    //Andersen                
+                { "Requesting the Option",          "Action Option"                                   }, //Andersen
+                { "Established initial",            "Action Report initial"                           }, //Andersen                
+                { "On base",                        "Action Report base"                              }, //Andersen
+                { "Passing Three miles",            "Action Report 3 miles"                           }, //Andersen                
+                { "Full stop",                      "Action Full Stop"                                }, //Andersen
+                { "Passing SOUTH POINT",            "Action Report SOUTH POINT"                       }, //Andersen
+
+                    //Tower Ancillary
+                { "Traffic in sight",               "Action Traffic in sight"                         },
+                { "Nothing Seen",                   "Action No Joy"                                   },
+                { "Roger Extend Downwind",          "Action Acknowledge Extend Downwind"              },
+                { "Say Winds",                      "Action Say Winds"                                },
+                { "Break Out",                      "Action Break Out"                                },
 
                     //Departure
                 { "Departure with you",             "Action Check in"                                 },
                 { "Flash",                          "Action Flash"                                    },
-                { "Passing FYTTR",                  "Action Report FYTTR"                             },
-                { "Passing JUNNO",                  "Action Report JUNNO"                             },
                 { "Request back to Approach",       "Action Request Approach"                         },
 
                     //Approach
-                { "Check In V F R",                 "Action VFR"                                      },
-                { "Check In I F R",                 "Action IFR"                                      },
-                { "Passing DUDBE",                  "Action Report DUDBE"                             },
+                       //Check In
+                { "Checking In V F R",                 "Action VFR"                                   },
+                { "Checking In I F R",                 "Action IFR"                                   },
+                { "Checking In Again",                 "Action Check In"                              },//Back to radar after tower
+                
+                       //IFR Sub Menu
                 { "Request Hi TACAN Zulu",          "Action HI-TAC Z"                                 },
                 { "Request TACAN Two One left",     "Action TAC21L"                                   },
-                { "Request I L S",                  "Action ILS\\LOC"                                 },
-                { "Request Localizer",              "Action ILS\\LOC"                                 },
+                { "Request I L S Approach",         "Action ILS\\LOC"                                 },
+                { "Request Localizer Approach",     "Action ILS\\LOC"                                 },
                 { "Request Hi TACAN Yankee",        "Action HI-TAC Y"                                 },
-                { "Request I F R Pickup",           "Action Request IFR Pickup"                       },
-                { "Cancel I F R",                   "Action Cancel IFR"                               },
 
-                    //Vectors to navpioints Departure and Approach Nevada
-                { "Request Vectors for NIXON",      "Action Vectors for NIXON"                        },
-                { "Request Vectors for SARAH",      "Action Vectors for SARAH"                        },
-                { "Request Vectors for PHINN",      "Action Vectors for PHINN"                        },
-                { "Request Vectors for APEX",       "Action Vectors for APEX"                         },
-                { "Request Vectors for STRYK",      "Action Vectors for STRYK"                        },
-                { "Request Vectors for GAS PEAK",   "Action Vectors for GASS_PEAK"                    },
-                { "Request Vectors for DUDBE",      "Action Vectors for DUDBE"                        },
-                { "Request Vectors for SECRT",      "Action Vectors for SECRT"                        },
-                { "Request Vectors for HOKUM",      "Action Vectors for HOKUM"                        },
-                { "Request Vectors for HULPU",      "Action Vectors for HULPU"                        },
-                { "Request Vectors for JENAR",      "Action Vectors for JENAR"                        },
-                { "Request Vectors for WILIE",      "Action Vectors for WILIE"                        },
-                { "Request Vectors for KITCH",      "Action Vectors for KITCH"                        },
-                { "Request Vectors for KRYSS",      "Action Vectors for KRYSS"                        },
-                { "Request Vectors for SHEET",      "Action Vectors for SHEET"                        },
-                { "Request Vectors for JELIR",      "Action Vectors for JELIR"                        },
-                { "Request Vectors for CADOS",      "Action Vectors for CADOS"                        },
-                { "Request Vectors for SESDE",      "Action Vectors for SESDE"                        },
-                { "Request Vectors for JOGEV",      "Action Vectors for JOGEV"                        },
+                //Andersen
+                { "Request HI TACAN Xray",               "Action HI-TAC X"                                 }, //Andersen
+                { "Request HI-ILS Y",                    "Action HI-ILS Y"                                 }, //Andersen
+                { "Request TACAN Six Left",              "Action TAC06L"                                   }, //Andersen
+                { "Request TACAN Six Left Final",        "Action TAC06L Final"                             }, //Andersen
+                { "Request TACAN Six Right",             "Action TAC06R"                                   }, //Andersen
+                { "Request TACAN Six Right Final",       "Action TAC06R Final"                             }, //Andersen
+                { "Request TACAN Two Four Left",         "Action TAC24L"                                   }, //Andersen
+                { "Request TACAN Two Four Left Final",   "Action TAC24L Final"                             }, //Andersen
+                { "Request I L S Approach Final",        "Action ILS\\LOC Final"                           }, //Andersen
+                { "Request Localizer Approach Final",    "Action ILS\\LOC Final"                           }, //Andersen
+
+                { "Request Cancel I F R",                "Action Cancel IFR"                               },
+                { "Request G C A",                       "Action Request GCA"                              },// for PAR
+    
+                    //Approach NAV Assist
+                     // Nellis
+                { "Vector for NIXON",                "Action Vector for NIXON"                         },
+                { "Vector for APEX",                 "Action Vector for APEX"                          },
+                { "Vector for PHINN",                "Action Vector for PHINN"                         },
+                { "Vector for GASS_PEAK",            "Action Vector for GASS_PEAK"                     },
+                { "Vector for SARAH",                "Action Vector for SARAH"                         },
+                { "Vector for STRYK",                "Action Vector for STRYK"                         },
+                { "Vector for ACTON",                "Action Vector for ACTON"                         },
+                { "Vector for ARCOE",                "Action Vector for ARCOE"                         },
+                { "Vector for FLEX",                 "Action Vector for FLEX"                          },
+                { "Vector for DRY LAKE",             "Action Vector for DRY_LAKE"                      },
+                { "Vector for NORTH GAP",            "Action Vector for NORTH_GAP"                     },
+                { "Vector for SAND DUNES",           "Action Vector for SAND_DUNES"                    },
+                { "Vector for I Fifteen",            "Action Vector for I Fifteen"                     },
+                { "Vector for SOUTH GAP",            "Action Vector for SOUTH_GAP"                     },
+                { "Vector for FYTTR",                "Action Vector for FYTTR"                         },
+                { "Vector for DREAM",                "Action Vector for DREAM"                         },
+                { "Vector for MMM",                  "Action Vector for MMM"                           },
+
+                    //Andersen
+                { "Vectors for Point Alpha",         "Action Vectors for Point Alpha"                  }, //Andersen
+                { "Vectors for Point Bravo",         "Action Vectors for Point Bravo"                  }, //Andersen
+                { "Vectors for Point Charlie",       "Action Vectors for Point Charlie"                }, //Andersen
+                { "Vectors for Point Delta",         "Action Vectors for Point Delta"                  }, //Andersen
+                { "Vectors for Point Echo",          "Action Vectors for Point Echo"                   }, //Andersen
+                { "Vectors for Point Foxtrot",       "Action Vectors for Point Foxtrot"                }, //Andersen
+                { "Vectors for Point Golf",          "Action Vectors for Point Golf"                   }, //Andersen
+                { "Vectors for Point Hotel",         "Action Vectors for Point Hotel"                  }, //Andersen
+                { "Vectors for NORTH POINT",         "Action Vectors for NORTH_POINT"                  }, //Andersen
+                { "Vectors for SOUTH POINT",         "Action Vectors for SOUTH_POINT"                  }, //Andersen
+                { "Vectors for RITIDIAN POINT",      "Action Vectors for RITIDIAN_POINT"               }, //Andersen
+                { "Vectors for POTTS JUNCTION",      "Action Vectors for POTTS_JUNCTION"               }, //Andersen
+                { "Vectors for PATI POINT",          "Action Vectors for PATI_POINT"                   }, //Andersen
+                { "Vectors for TWO LOVERS POINT",    "Action Vectors for TWO_LOVERS_POINT"             }, //Andersen
+                { "Vectors for MT SANTA ROSA",       "Action Vectors for MT_SANTA_ROSA"                }, //Andersen
+
+                    // VNellis VFR Report points
+                { "Passing STRYK",                  "Action Report STRYK"                             },
+                { "Passing ACTON",                  "Action Report ACTON"                             },
+                { "Passing ARCOE",                  "Action Report ARCOE"                             },
+                { "Passing DUDBE",                  "Action Report DUDBE"                             },
+                { "Passing GASS PEAK",              "Action Report GASS_PEAK"                         },
+                { "Passing Dry Lake",               "Action Report DRY_LAKE"                          },
+                { "Passing Red Horse",              "Action Report RED_HORSE"                         },
+                { "Passing Sunrise",                "Action Report SUNRISE"                           },
+                { "Passing FYTTR",                  "Action Report FYTTR"                             },
+                { "Passing JUNNO",                  "Action Report JUNNO"                             },
+                { "Passing DREAM",                  "Action Report DREAM"                             },
+                { "Passing MMM",                    "Action Report MMM"                               },
+                { "Passing Three Mike",             "Action Report MMM"                               },
+                { "Passing SAND DUNES",             "Action Report SAND_DUNES"                        },
+
+                    //Andersen VFR Report points
+                { "Request IFR Pickup",             "Action Request IFR Pickup"                       }, //Andersen
+                { "Report Established",             "Action Report Established"                       }, //Andersen
+                { "Report FOVEM",                   "Action Report FOVEM"                             }, //Andersen
+                { "Report WELKU",                   "Action Report WELKU"                             }, //Andersen
+                
+                    //Andersen IFR Nav points
+                { "Vectors for FOVEM",              "Action Vectors for FOVEM"                        }, //Andersen
+                { "Vectors for ARKEE",              "Action Vectors for ARKEE"                        }, //Andersen
+                { "Vectors for HURUG",              "Action Vectors for HURUG"                        }, //Andersen
+                { "Vectors for FOMOD",              "Action Vectors for FOMOD"                        }, //Andersen
+                { "Vectors for ITUME",              "Action Vectors for ITUME"                        }, //Andersen
+                { "Vectors for LOGLE",              "Action Vectors for LOGLE"                        }, //Andersen
+                { "Vectors for JORUN",              "Action Vectors for JORUN"                        }, //Andersen
+                { "Vectors for KATNE",              "Action Vectors for KATNE"                        }, //Andersen
+                { "Vectors for ADTIN",              "Action Vectors for ADTIN"                        }, //Andersen
+                { "Vectors for COLMA",              "Action Vectors for COLMA"                        }, //Andersen
+                { "Vectors for FAXEL",              "Action Vectors for FAXEL"                        }, //Andersen
+                { "Vectors for HILRI",              "Action Vectors for HILRI"                        }, //Andersen
+                { "Vectors for ANIKA",              "Action Vectors for ANIKA"                        }, //Andersen
+                { "Vectors for SULUE",              "Action Vectors for SULUE"                        }, //Andersen
+                { "Vectors for WELKU",              "Action Vectors for WELKU"                        }, //Andersen
+                { "Vectors for OKIBE",              "Action Vectors for OKIBE"                        }, //Andersen
+                { "Vectors for BAVAC",              "Action Vectors for BAVAC"                        }, //Andersen
+                { "Vectors for PANNS",              "Action Vectors for PANNS"                        }, //Andersen
+                { "Vectors for WESOK",              "Action Vectors for WESOK"                        }, //Andersen
+                { "Vectors for ACUYU",              "Action Vectors for ACUYU"                        }, //Andersen
+                { "Vectors for EVEBE",              "Action Vectors for EVEBE"                        }, //Andersen
+                { "Vectors for JIPRO",              "Action Vectors for JIPRO"                        }, //Andersen
+                { "Vectors for FABED",              "Action Vectors for FABED"                        }, //Andersen
+                { "Vectors for HASRA",              "Action Vectors for HASRA"                        }, //Andersen
+                { "Vectors for INIME",              "Action Vectors for INIME"                        }, //Andersen
+                { "Request Radar Downwind",         "Action Radar Downwind"                           }, //Andersen
+                { "Request Radar Base",             "Action Radar Base"                               }, //Andersen
+
+                    // Nellis IFR Nav points
+                { "Vectors for ACTON",               "Action Vectors for ACTON"                        },
+                { "Vectors for DUDBE",               "Action Vectors for DUDBE"                        },
+                { "Vectors for SECRT",               "Action Vectors for SECRT"                        },
+                { "Vectors for HOKUM",               "Action Vectors for HOKUM"                        },
+                { "Vectors for HULPU",               "Action Vectors for HULPU"                        },
+                { "Vectors for JENAR",               "Action Vectors for JENAR"                        },
+                { "Vectors for JOGEV",               "Action Vectors for JOGEV"                        },
+                { "Vectors for WILIE",               "Action Vectors for WILIE"                        },
+                { "Vectors for KITCH",               "Action Vectors for KITCH"                        },
+                { "Vectors for ARCOE",               "Action Vectors for ARCOE"                        },
+                { "Vectors for RONKY",               "Action Vectors for RONKY"                        },
+                { "Vectors for WISTO",               "Action Vectors for WISTO"                        },
+                { "Vectors for OLNIE",               "Action Vectors for OLNIE"                        },
+                { "Vectors for KUTME",               "Action Vectors for KUTME"                        },
+                { "Vectors for SHEET",               "Action Vectors for SHEET"                        },
+                { "Vectors for ROTSE",               "Action Vectors for ROTSE"                        },
+                { "Vectors for JELIR",               "Action Vectors for JELIR"                        },
+                { "Vectors for CADOS",               "Action Vectors for CADOS"                        },
+                { "Vectors for SESDE",               "Action Vectors for SESDE"                        },
+                { "Vectors for KRYSS",               "Action Vectors for KRYSS"                        },
+                { "Vectors for HEREM",               "Action Vectors for HEREM"                        },
+                { "Vectors for JUNNO",               "Action Vectors for JUNNO"                        },
+                { "Vectors for ATALF",               "Action Vectors for ATALF"                        },
+                { "Vectors for CUVAX",               "Action Vectors for CUVAX"                        },
+                { "Vectors for ZINAX",               "Action Vectors for ZINAX"                        },
+
                     //Vectors to Airports Nevada
-                { "Request Vectors for Beatty",          "Action Beatty"                              },
-                { "Request Vectors for Pahute Mesa",     "Action Pahute Mesa"                         },
-                { "Request Vectors for Nellis",          "Action Nellis"                              },
-                { "Request Vectors for North Vegas",     "Action North Las Vegas"                     },
-                { "Request Vectors for McCarran",        "Action McCarran International"              },
-                { "Request Vectors for Hendersen",       "Action Henderson Executive"                 },
-                { "Request Vectors for Boulder",         "Action Boulder City"                        },
-                { "Request Vectors for Echo Bay",        "Action Echo Bay"                            },
-                { "Request Vectors for Jean",            "Action Jean"                                },
-                { "Request Vectors for Creech",          "Action Creech"                              },
-                { "Request Vectors for Mesquite",        "Action Mesquite"                            },
-                { "Request Vectors for Groom Lake",      "Action Groom Lake"                          },
-                { "Request Vectors for Dreamland",       "Action Groom Lake"                          },
+                { "Request Vectors for Beatty",              "Action Beatty"                          },
+                { "Request Vectors for Boulder City",        "Action Boulder City"                    },
+                { "Request Vectors for Creech",              "Action Creech"                          },
+                { "Request Vectors for Echo Bay",            "Action Echo Bay"                        },
+                { "Request Vectors for Groom Lake",          "Action Groom Lake"                      },
+                { "Request Vectors for Henderson Executive", "Action Henderson Executive"             },
+                { "Request Vectors for Jean",                "Action Jean"                            },
+                { "Request Vectors for Laughlin",            "Action Laughlin"                        },
+                { "Request Vectors for Lincoln County",      "Action Lincoln County"                  },
+                { "Request Vectors for McCarran International", "Action McCarran International"       },
+                { "Request Vectors for Mesquite",            "Action Mesquite"                        },
+                { "Request Vectors for Mina",                "Action Mina"                            },
+                { "Request Vectors for Nellis",              "Action Nellis"                          },
+                { "Request Vectors for North Las Vegas",     "Action North Las Vegas"                 },
+                { "Request Vectors for Pahute Mesa",         "Action Pahute Mesa"                     },
+                { "Request Vectors for Tonopah",             "Action Tonopah"                         },
+                { "Request Vectors for Tonopah Test Range",  "Action Tonopah Test Range"              },
 
+                    //Vextors to Airports Marianas
+                { "Request Vectors for Andersen",            "Action Andersen AFB"                     }, //Andersen
+                { "Request Vectors for Aganga",              "Action Antonio B. Won Pat Intl"          }, //Andersen
+                { "Request Vectors for North West Field",     "Action North West Field"                }, //Andersen
+                { "Request Vectors for Olf Orote",            "Action Olf Orote"                       }, //Andersen
+                { "Request Vectors for Pagan Airstrip",       "Action Pagan Airstrip"                  }, //Andersen
+                { "Request Vectors for Rota",                 "Action Rota Intl"                       }, //Andersen
+                { "Request Vectors for Saipan",               "Action Saipan Intl"                     }, //Andersen
+                { "Request Vectors for Tinian",               "Action Tinian Intl"                     }, //Andersen
 
-                    //Blackjack
+                    //Range Control
+                      //Blackjack Nellis
                 { "Blackjack entry gate one",       "Action Check in Gate 1"                          },
                 { "Blackjack entry gate two",       "Action Check in Gate 2"                          },
                 { "Blackjack entry gate three",     "Action Check in Gate 3"                          },
                 { "Blackjack entry gate four",      "Action Check in Gate 4"                          },
                 { "Blackjack entry NIXON",          "Action Check in NIXON"                           },
                 { "Blackjack entry SARAH",          "Action Check in SARAH"                           },
-                { "Blackjack exit gate one",        "Action Check Out Gate 1"                         }, 
+                { "Blackjack exit gate one",        "Action Check Out Gate 1"                         },
                 { "Blackjack exit gate two",        "Action Check Out Gate 2"                         },
                 { "Blackjack exit gate three",      "Action Check Out Gate 3"                         },
                 { "Blackjack exit gate four",       "Action Check Out Gate 4"                         },
                 { "Blackjack exit NIXON",           "Action Check Out NIXON"                          },
                 { "Blackjack exit SARAH",           "Action Check Out SARAH"                          },
-                
+                { "Blackjack vector to gate one",   "Action Vector to Gate 1"                         },
+                { "Blackjack vector to gate two",   "Action Vector to Gate 2"                         },
+                { "Blackjack vector to NIXON",      "Action Vector to NIXON"                          },
+                { "Blackjack vector to SARAH",      "Action Vector to SARAH"                          },
+                { "Blackjack vector to gate three", "Action Vector to Gate 3"                         },
+                { "Blackjack vector to gate four",  "Action Vector to Gate 4"                         },
+
+                    //Hammerhead Andersen
+                { "Hammerhead Point Alpha",                   "Action Check in Alpha"                 }, //Andersen
+                { "Hammerhead Point Charlie",                 "Action Check in Charlie"               }, //Andersen
+                { "Hammerhead Point Echo",                    "Action Check in Echo"                  }, //Andersen
+                { "Hammerhead Point Golf",                    "Action Check in Golf"                  }, //Andersen
+                { "Hammerhead Vector to Point Alpha",         "Action Vector to Alpha"                }, //Andersen
+                { "Hammerhead Vector to Point Bravo",         "Action Vector to Bravo"                }, //Andersen
+                { "Hammerhead Vector to Point Charlie",       "Action Vector to Charlie"              }, //Andersen
+                { "Hammerhead Vector to Point Delta",         "Action Vector to Delta"                }, //Andersen
+                { "Hammerhead Vector to Point Echo",          "Action Vector to Echo"                 }, //Andersen
+                { "Hammerhead Vector to Point Foxtrot",       "Action Vector to Foxtrot"              }, //Andersen
+                { "Hammerhead Vector to Point Golf",          "Action Vector to Golf"                 }, //Andersen
+                { "Hammerhead Vector to Point Hotel",         "Action Vector to Hotel"                }, //Andersen
+                { "Hammerhead Vector to Tanker",              "Action Vector to Tanker"               }, //Andersen
+                { "Hammerhead Check Out Point Bravo",         "Action Check Out Bravo"                }, //Andersen
+                { "Hammerhead Check Out Point Delta",         "Action Check Out Delta"                }, //Andersen
+                { "Hammerhead Check Out Point Foxtrot",       "Action Check Out Foxtrot"              }, //Andersen
+                { "Hammerhead Check Out Point Hotel",         "Action Check Out Hotel"                }, //Andersen
 
 
-                    //NATCF
+                   //NATCF
                     // Report egressing
                 { "Sally Gate One Outbound",        "Action Request Egress at gate 1"                 },
                 { "Sally Gate Two Outbound",        "Action Request Egress at gate 2"                 },
@@ -677,13 +998,34 @@ namespace VAICOM
                 { "Lee Gate Four Outbound",         "Action Request Egress at gate 4"                 },
                 { "Lee NIXON Outbound",             "Action Request Egress at NIXON"                  },
                 { "Lee SARAH Outbound",             "Action Request Egress at SARAH"                  },
-                    // Request vectors from NATCF
-                { "Lee vector to gate one",         "Action Gate 1"                                   },
-                { "Lee vector to gate two",         "Action Gate 2"                                   },
-                { "Lee vector to NIXON",            "Action NIXON"                                    },
-                { "Lee vector to SARAH",            "Action SARAH"                                    },
-                { "Sally vector to gate three",     "Action Gate 3"                                   },
-                { "Sally vector to gate four",      "Action Gate 4"                                   },
+                   //NATCF Request vectors
+                { "Vector to Gate 1",               "Action Vector to Gate_1"                         },
+                { "Vector to FLUSH",                "Action Vector to FLUSH"                          },
+                { "Vector to JAYSN",                "Action Vector to JAYSN"                          },
+                { "Vector to STRYK",                "Action Vector to STRYK"                          },
+                { "Vector to Gate 2",               "Action Vector to Gate_2"                         },
+                { "Vector to BTY",                  "Action Vector to BTY"                            },
+                { "Vector to Gate 3",               "Action Vector to Gate_3"                         },
+                { "Vector to DREAM",                "Action Vector to DREAM"                          },
+                { "Vector to ARCOE",                "Action Vector to ARCOE"                          },
+                { "Vector to Gate 4",               "Action Vector to Gate_4"                         },
+                { "Vector to ELKXX",                "Action Vector to ELKXX"                          },
+                { "Vector to MOOSE",                "Action Vector to MOOSE"                          },
+                { "Vector to ACTON",                "Action Vector to ACTON"                          },
+                { "Vector to SARAH",                "Action Vector to SARAH"                          },
+                { "Vector to GASS PEAK",            "Action Vector to GASS_PEAK"                      },
+                { "Vector to NIXON",                "Action Vector to NIXON"                          },
+                { "Vector to BLANK",                "Action Vector to BLANK"                          },
+            //};
+
+            //public static Dictionary<string, string> cockpitcontrol = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            //{
+
+                /// Direct Cockpit Commnads
+                { "Gear Up",                          "gearup"                                          },
+                { "Gear Down",                        "geardown"                                        },
+                //{ "View Loadout",                     "loadout"                                         },
+                //{ "Emergency Landing",               "Emergency Landing"                                  },
 
             };
 

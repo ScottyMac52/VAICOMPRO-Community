@@ -75,8 +75,9 @@ namespace VAICOM
                         {
                             try
                             {
-                                // replace profile file 
                                 FileHandler.Root.CheckProfile(true);
+                                FileHandler.Root.CheckWSOProfile(true);  // <-- WSO .vap if present will also be reset to default, if not present it will be created
+                                FileHandler.Root.CheckF14UpdateProfile(true);  // <-- F-14 update .vap if present will also be reset to default, if not present it will be created
                                 Log.Write("VA profile file restored.", Static.Colors.Text);
                             }
                             catch
@@ -115,8 +116,10 @@ namespace VAICOM
                                 // Check the Folders for the DB
                                 FileHandler.Root.CheckSubFolders();
                                 //Clear imported encrypted DB, remove imported aliases and rebuild master table
-
                                 ClearImporteddb();                                
+                                FileHandler.Database.WriteCategoryToFile("importedatcs", Aliases.importedatcs, true);
+                                FileHandler.Database.WriteCategoryToFile("importedmenus", Aliases.importedmenus, true);
+                                FileHandler.Database.WriteAuxMenuItemsToFile(true);
                                 Aliases.ResetImported();
                                 Aliases.BuildNewMasterTable();
                                 State.activeconfig.Editorunsavedchanges = true;
@@ -139,6 +142,7 @@ namespace VAICOM
                         {
                             try
                             {
+                                FileHandler.Lua.LuaFiles_Remove(); // <-- Remove all export.lua VAICOM blocks (current and legacy)
                                 FileHandler.Lua.LuaFiles_Install(true, true); // reset quietly;
                                 State.datawasreset = true;
 
@@ -176,58 +180,7 @@ namespace VAICOM
                 {
                 }
             }
-            private void removeallactivelicenses()
-            {
-                try
-                {
-                    RegistryKey getkey = Registry.CurrentUser.OpenSubKey(Products.Products.Families.Vaicom.RegKeyBase, true);
-                    if (getkey != null)
-                    {
-                        RegistryKey testkey = Registry.CurrentUser.OpenSubKey(Products.Products.Families.Vaicom.RegKeyRoot);
-                        if (testkey != null)
-                        {
-                            string keyname = "VAICOMPRO";
-                            Log.Write("Deleting reg key for " + keyname, Static.Colors.System);
-                            getkey.DeleteSubKeyTree(keyname, true);
-                        }
-                    }
-                    getkey.Close();
-                }
-                catch (Exception a)
-                {
-                    Log.Write(a.Message, Static.Colors.System);
-                }
 
-                Products.Products.CheckActiveLicenses();
-                resetenabledfeatures();
-
-                string productidstring = Products.Products.Families.Vaicom.VaicomProPlugin.product_id.ToString();
-
-                if (State.activelicenses.ContainsKey(productidstring))
-                {
-                    State.PRO = true;
-                }
-                else
-                {
-                    State.PRO = false;
-                }
-
-                productidstring = Products.Products.Families.Vaicom.ChatterThemePack.product_id.ToString();
-
-                if (State.activelicenses.ContainsKey(productidstring))
-                {
-                    State.chatterthemesactivated = true;
-                }
-                else
-                {
-                    State.chatterthemesactivated = false;
-                }
-
-                Products.Products.UpdateClientLicense();
-                showproductname();
-                showprolight();
-
-            }
             private void Clearkeywordsdb()
             {
                 try
@@ -252,6 +205,8 @@ namespace VAICOM
                 try
                 {
                     Aliases.importedatcs = new Dictionary<string, string>();
+                    Aliases.importedmenus = new Dictionary<string, string>();
+                    Server.auxmenuitems = new Dictionary<string, Server.MenuItem>();
                 }
                 catch
                 {
@@ -260,11 +215,11 @@ namespace VAICOM
 
             private void Test_Install(object sender, MouseButtonEventArgs e)
             {
-                string caption = "VAICOM PRO Community Edition Installation info";
+                string caption = "VAICOM Community Edition Installation Details";
                 string message = "";
                 MessageBoxImage BoxImage = new MessageBoxImage();
 
-                message += "---- DIAGNOSTICS SUMMARY ---- \n\n";
+                message += "---- VAICOM DIAGNOSTICS SUMMARY ---- \n\n";
 
                 message += "VoiceAttack and plugin files\n\n";
 
@@ -343,7 +298,7 @@ namespace VAICOM
 
                 message += "\n";
 
-                message += "If some of these files are not up to date, get the latest versions from the website for manual install.\n";
+                message += "If some of these files are not up to date, get the latest versions from GitHub for manual install.\n";
 
                 message += "\n";
 
@@ -387,6 +342,7 @@ namespace VAICOM
                     message += "   " + pathsteam + "\n";
 
                     message += "If some of these paths are not correct, use Custom Path option (Config page). ";
+                    message += "Path should only go as far as /Eagle Dynamics/DCS folder, NOT to the .exe ";
                     message += "Optionally select Fix Registry for permanent correction." + "\n";
 
                 }
@@ -407,6 +363,3 @@ namespace VAICOM
         }
     }
 }
-
-
-

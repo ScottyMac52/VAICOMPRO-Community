@@ -20,6 +20,7 @@ namespace VAICOM
             public int? SelectorMode;
             public bool UseSRSmapping;
             public bool PermaTXInfo;
+            public bool WagsFundraiserDismissed;
             public bool MouseExternalTX;
             public bool ReleaseHot;
 
@@ -56,10 +57,12 @@ namespace VAICOM
             // RIO
 
             public bool RIO_Enabled;
+            public bool RIO_MiniWheel_Enabled;
             public bool RIO_Messages;
             public bool RIO_Hints_Only;
             public bool ICShotmic;
             public bool ICShotmic_useswitch;
+            public bool HideF4EDialog;
 
             // World
 
@@ -85,6 +88,21 @@ namespace VAICOM
             public double KneeboardOpacity;
             public bool KneeboardlinkPTT;
             public bool Kneeboard_Enabled;
+            public bool OpenKneeboard_Out;
+            public bool OpenKneeboard_AutoBrowse;
+            public bool OpenKneeboard_FocusSwitchEnabled;
+            public bool OpenKneeboard_Out_AllowLan;
+            public int OpenKneeboard_Out_Port;
+            public bool OpenKneeboard_EfbEnabled;
+            public string OpenKneeboard_EfbAuthBlob;
+            public string OpenKneeboard_EfbClientBlob;
+            public bool OpenKneeboard_EfbDevBypass;
+            public string OpenKneeboard_EfbOAuthClientId;
+            public string OpenKneeboard_EfbOAuthClientSecret;
+            public string OpenKneeboard_EfbOAuthScope;
+            public string OpenKneeboard_EfbOAuthDeviceAuthEndpoint;
+            public string OpenKneeboard_EfbOAuthTokenEndpoint;
+            public string OpenKneeboard_EfbApiBase;
 
             // multiplayer page
 
@@ -179,6 +197,7 @@ namespace VAICOM
             public string SRS_ClientReceiveIP;
             public int SRS_ClientReceivePort;
 
+            public bool RequireFrequency281000 { get; set; } // New property
         }
 
         public static class Configs
@@ -198,6 +217,7 @@ namespace VAICOM
                 SelectorMode = null,
                 UseSRSmapping = false,
                 PermaTXInfo = false,
+                WagsFundraiserDismissed = false,
                 MouseExternalTX = false,
                 ReleaseHot = false,
 
@@ -236,9 +256,11 @@ namespace VAICOM
 
                 RIO_Messages = true,
                 RIO_Enabled = true,
+                RIO_MiniWheel_Enabled = true,
                 RIO_Hints_Only = false,
                 ICShotmic = false,
                 ICShotmic_useswitch = false,
+                HideF4EDialog = false,
 
                 // World
 
@@ -281,6 +303,21 @@ namespace VAICOM
 
                 KneeboardOpacity = 128,
                 Kneeboard_Enabled = true,
+                OpenKneeboard_Out = false,
+                OpenKneeboard_AutoBrowse = false,
+                OpenKneeboard_FocusSwitchEnabled = false,
+                OpenKneeboard_Out_AllowLan = false,
+                OpenKneeboard_Out_Port = 7779,
+                OpenKneeboard_EfbEnabled = false,
+                OpenKneeboard_EfbAuthBlob = "",
+                OpenKneeboard_EfbClientBlob = "",
+                OpenKneeboard_EfbDevBypass = false,
+                OpenKneeboard_EfbOAuthClientId = "",
+                OpenKneeboard_EfbOAuthClientSecret = "",
+                OpenKneeboard_EfbOAuthScope = "openid charts tiles offline_access",
+                OpenKneeboard_EfbOAuthDeviceAuthEndpoint = "https://identity.api.navigraph.com/connect/deviceauthorization",
+                OpenKneeboard_EfbOAuthTokenEndpoint = "https://identity.api.navigraph.com/connect/token",
+                OpenKneeboard_EfbApiBase = "https://api.navigraph.com/v1",
 
                 // multiplayer page
 
@@ -355,11 +392,10 @@ namespace VAICOM
                 SRS_ClientReceiveIP = "*",
                 SRS_ClientReceivePort = 33502,
 
+                //Chatter
+                RequireFrequency281000 = false, // Default value
             };
 
         }
     }
 }
-
-
-

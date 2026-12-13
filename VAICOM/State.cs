@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
+using System.Net.WebSockets;
 using System.Reflection;
 using System.Resources;
 using System.Speech.Recognition;
@@ -26,24 +27,25 @@ namespace VAICOM
     {
 
         // ------------------------------------------------------------------------------------------------------------
-        // general
+        // general setup target build type Beta or Release
 
 
-        public static bool versionbeta = true; //set if Beta version
+        public static bool versionbeta = false; //set if Beta version
         public static bool versiondev = false; //set if Dev version
         public static bool usenewselectmethod = false;
         public static string debuguser = "VAICOM_Tester";
-        public static string clientmode = ClientModes.Normal;
+        public static string client = "VAICOM";
+        public static string clientmode = ClientModes.Normal; //set to Normal for release, Debug for development
 
         public static string versionstring = "";
-        public static string pluginversionnumber = "3.0.1"; // used by Theme (Special page)
+        public static string pluginversionnumber = "3.1.9"; // used by Theme (Special page)
         public static string vaminversion = "1.16";
         public static string defProfileName = "VAICOM for DCS World";
-        public static bool requirecarrierregkey = false;
-        public static bool installkneeboard = true;
+        // Add a new property to control Voice Access priority
+        public static bool UseVoiceAccessPriority { get; set; } = false; // Default to unchecked
 
-        public static bool deepdebugmode = true; //set to deepdebug mode
-        public static bool databaseencrypted = true;
+        public static bool deepdebugmode = false; //set to deepdebug mode
+        public static bool databaseencrypted = true; //set to true if database is encrypted, false if not
         public static bool luahardreset = true;
         public static bool exitapp = false;
         public static bool datawasreset = false;
@@ -76,6 +78,42 @@ namespace VAICOM
 
         public static string riomod = "F-14AB";
 
+        public static bool IsAirioTomcatModule()
+        {
+            if (currentmodule != null)
+            {
+                DCSmodule f14ab;
+                if (Products.DCSmodules.LookupTable.TryGetValue("F-14AB", out f14ab) && currentmodule.Equals(f14ab))
+                {
+                    return true;
+                }
+
+                DCSmodule f14bu;
+                if (Products.DCSmodules.LookupTable.TryGetValue("F-14BU", out f14bu) && currentmodule.Equals(f14bu))
+                {
+                    return true;
+                }
+            }
+
+            if (currentstate == null || string.IsNullOrWhiteSpace(currentstate.id))
+            {
+                return false;
+            }
+
+            return currentstate.id.Equals("F-14AB", StringComparison.OrdinalIgnoreCase)
+                || currentstate.id.Equals("F-14BU", StringComparison.OrdinalIgnoreCase);
+        }
+
+        public enum WheelChocksState
+        {
+            Unknown = 0,
+            On = 1,
+            Off = 2
+        }
+
+        public static WheelChocksState F14WheelChocksState = WheelChocksState.Unknown;
+        public static bool F14WheelChocksStateAssumed = false;
+
         // ------------------------------------------------------------------------------------------------------------
         // VA system environment
 
@@ -99,6 +137,10 @@ namespace VAICOM
         public static AsyncCallback ReturnCall;
         public static UdpClient ReceivingUdpClient;
         public static IPEndPoint ReceiveIpEndPoint;
+
+        // WebSocket Server
+        public static WebSocket WsoWheelClient;
+        public static WebSocket WsoDialogClient;
 
         // for world Messages receive
 
@@ -135,8 +177,6 @@ namespace VAICOM
         // call handling control flags
 
         public static string currentfullsentence;
-        public static bool blockedmodule;
-        public static bool tempblockedcommands;
         public static bool blockallcommands;
         public static bool showingoptions;
         public static bool processlocked;
@@ -266,22 +306,82 @@ namespace VAICOM
         public static string logfile;
 
         // -----------------------------------------------------------------------------------------------------------
-        // licence handling
-
-        public static Dictionary<string, Product> activelicenses;
-        public static string currentlicense;
-        public static bool PRO;
-        public static bool chatterthemesactivated;
-        public static bool jesteractivated;
-        public static bool kneeboardactivated;
-        public static bool icshotmicactive;
-        public static bool realatcactivated;
-
-        // -----------------------------------------------------------------------------------------------------------
         // server state handling
 
         public static bool dcsrunning;
         public static bool AIRIOactive;
+
+        public static bool IsCrewHotMicModuleActive()
+        {
+            if (AIRIOactive)
+            {
+                return true;
+            }
+
+            return IsF4E || IsAH64D;
+        }
+
+        public static bool IsF4EIntercomSelected()
+        {
+            if (currentstate == null)
+            {
+                return false;
+            }
+
+            if (currentstate.riostate != null)
+            {
+                return currentstate.riostate.ics;
+            }
+
+            return false;
+        }
+
+        public static bool IsCrewHotMicActive()
+        {
+            if (activeconfig == null || !IsCrewHotMicModuleActive())
+            {
+                return false;
+            }
+
+            if (IsF4E && activeconfig.ICShotmic_useswitch)
+            {
+                return IsF4EIntercomSelected();
+            }
+
+            if (IsAH64D && activeconfig.ICShotmic_useswitch)
+            {
+                return activeconfig.ICShotmic;
+            }
+
+            return activeconfig.ICShotmic;
+        }
+
+        public static bool IsCrewHotMicActiveOnIntercomTX()
+        {
+            return IsCrewHotMicActive()
+                && currentTXnode != null
+                && currentTXnode.Equals(PushToTalk.PTT.TXNodes.TX5);
+        }
+
+        public static bool IsTXLinkActive()
+        {
+            return activeconfig != null
+                && activeconfig.MP_UseTXLink
+                && !(activeconfig.MP_TXLink_MPOnly && !currentstate.multiplayer);
+        }
+
+        public static bool IntercomHotMicLatched;
+        public static bool TXLinkMenuHoldActive;
+        public static bool TXLinkExplicitMenuCloseRequested;
+        public static bool TXLinkExplicitSuspendRequested;
+
+        public static void ResetTXLinkRuntimeState()
+        {
+            TXLinkMenuHoldActive = false;
+            TXLinkExplicitMenuCloseRequested = false;
+            TXLinkExplicitSuspendRequested = false;
+        }
+
         public static Server.ServerState previousstate;
         public static Server.ServerState currentstate;
         public static int radiocount;
@@ -289,34 +389,37 @@ namespace VAICOM
         public static string lastmessagelog;
         public static string nineline;
         public static string kneeboardcurrentbuffer = "";
+        public static string kneeboardlastdictbuffer = "";
+        public static bool moduleDetected;
+        public static bool moduleConnected = false; // Tracks if the module is connected
 
         // -----------------------------------------------------------------------------------------------------------
         // call flow management tables
 
         public static Dictionary<string, string> currentkey = new Dictionary<string, string>()
         {
-            {"recipient",""     },
-            {"importedatcs",""  },
-            {"importedmenus","" },
-            {"sender",""        },
-            {"cue",""           },
-            {"command",""       },
-            {"apxwpn",""        },
-            {"apxdir",""        },
-            {"moose",""         },
+            {"recipient",""         },
+            {"importedatcs",""      },
+            {"importedmenus",""     },
+            {"sender",""            },
+            {"cue",""               },
+            {"command",""           },
+            {"apxwpn",""            },
+            {"apxdir",""            },
+            {"wsocmdrecipient",""   },
         };
 
         public static Dictionary<string, string> usedalias = new Dictionary<string, string>()
         {
-            {"recipient",""     },
-            {"importedatcs",""  },
-            {"importedmenus","" },
-            {"sender",""        },
-            {"cue",""           },
-            {"command",""       },
-            {"apxwpn",""        },
-            {"apxdir",""        },
-            {"moose",""        },
+            {"recipient",""         },
+            {"importedatcs",""      },
+            {"importedmenus",""     },
+            {"sender",""            },
+            {"cue",""               },
+            {"command",""           },
+            {"apxwpn",""            },
+            {"apxdir",""            },
+            {"wsocmdrecipient",""   },
         };
 
         public static Dictionary<string, bool> have = new Dictionary<string, bool>()
@@ -329,7 +432,7 @@ namespace VAICOM
             {"command",         false       },
             {"apxwpn",          false       },
             {"apxdir",          false       },
-            {"moose",           false       },
+            {"wsocmdrecipient", false       },
         };
 
         public static void MessageReset()
@@ -343,7 +446,7 @@ namespace VAICOM
             have["command"] = false;
             have["apxwpn"] = false;
             have["apxdir"] = false;
-            have["moose"] = false;
+            have["wsocmdrecipient"] = false;
             haveinputscomplete = false;
 
             currentkey["recipient"] = "";
@@ -354,7 +457,7 @@ namespace VAICOM
             currentkey["command"] = "";
             currentkey["apxwpn"] = "";
             currentkey["apxdir"] = "";
-            currentkey["moose"] = "";
+            currentkey["wsocmdrecipient"] = "";
 
             currentmessage = new DcsClient.Message.CommsMessage();
             currentrecipient = new Recipient();
@@ -362,6 +465,10 @@ namespace VAICOM
             currentrecipientclass = Recipientclasses.Undefined;
             currentmessageunit = new Server.DcsUnit();
 
+            WSOState["currentCommand"] = null;
+            WSOState["currentRecipient"] = null;
+            WSOState["currentCategory"] = null;
+            currentWSOCommandRecipient = null;
         }
 
         // -----------------------------------------------------------------------------------------------------------
@@ -396,7 +503,6 @@ namespace VAICOM
             { "Aux"     , new Server.DcsUnit() },
             { "Cargo"   , new Server.DcsUnit() },
             { "Allies"  , new Server.DcsUnit() },
-            { "Moose"   , new Server.DcsUnit() }, //Add moose
 
         };
 
@@ -417,7 +523,6 @@ namespace VAICOM
                 SelectedUnit["Aux"] = new Server.DcsUnit();
                 SelectedUnit["Cargo"] = new Server.DcsUnit();
                 SelectedUnit["Allies"] = new Server.DcsUnit();
-                SelectedUnit["Moose"] = new Server.DcsUnit(); //Add Moose
 
                 // populate with nearest units
 
@@ -444,6 +549,51 @@ namespace VAICOM
             }
             catch
             {
+            }
+        }
+
+        // WSO extension state tracking
+        // Add a flag to track if WSO is active
+        public static bool WSOActive { get; set; } = false;
+
+        // Add a flag to track if WSO commands are enabled
+        public static bool WSOCommandsEnabled { get; set; } = true;
+
+        // Add a dictionary to store WSO-related state
+        public static Dictionary<string, object> WSOState = new Dictionary<string, object>();
+
+        // Recipient for WSO commands, e.g. diverting to airfields.
+        public static Recipient currentWSOCommandRecipient = null;
+
+        // Add a method to initialize WSO state
+        public static void InitializeWSOState()
+        {
+            WSOActive = true;
+            WSOCommandsEnabled = true;
+
+            currentWSOCommandRecipient = null;
+
+            // Initialize WSOState with default values
+            WSOState["currentCommand"] = null;
+            WSOState["currentRecipient"] = null;
+            WSOState["currentCategory"] = null;
+        }
+
+        public static bool wsoactivated = true; // Set to true if WSO extension is to be enabled
+
+        public static bool IsF4E
+        {
+            get
+            {
+                return currentmodule != null && currentmodule.Id.Equals("F-4E-45MC", StringComparison.OrdinalIgnoreCase);
+            }
+        }
+
+        public static bool IsAH64D
+        {
+            get
+            {
+                return currentmodule != null && currentmodule.Id.Equals("AH-64D", StringComparison.OrdinalIgnoreCase);
             }
         }
     }

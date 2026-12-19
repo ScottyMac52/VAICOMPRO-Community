@@ -100,6 +100,7 @@ namespace VAICOM
                     {"C-130J-30" ,          new radioslotdevicelist() { Slot_map_INT = {0,0,0}, Slot_map_SRS = {0,0,0}, Slot_map_CUS = {0,0,0} } },
                     {"F-100D" ,             new radioslotdevicelist() { Slot_map_INT = {0,0,0}, Slot_map_SRS = {0,0,0}, Slot_map_CUS = {0,0,0} } },
                     {"F-22A" ,              new radioslotdevicelist() { Slot_map_INT = {0,0,0}, Slot_map_SRS = {0,0,0}, Slot_map_CUS = {0,0,0} } },
+                    {"F-8E-Crusader" ,      new radioslotdevicelist() { Slot_map_INT = {0,0,0}, Slot_map_SRS = {0,0,0}, Slot_map_CUS = {0,0,0} } },
 
                 };
 
@@ -186,6 +187,7 @@ namespace VAICOM
                     {"C-130J-30" ,  new radioslotlist() { Slot_map = { "INTERCOM", "UHF-1", "UHF-2", "VHF-1", "VHF-2", "HF-1", "HF-2", "VHF AM(ARC-210)", "PVT" } } },
                     {"F-100D" ,     new radioslotlist() { Slot_map = { "Radio AN/ARC-34", "", ""} } },
                     {"F-22A" ,      new radioslotlist() { Slot_map = { "VHF AM", "UHF", "VHF FM" } } }, //Pene WIP
+                    {"F-8E-Crusader" , new radioslotlist() { Slot_map = { "Crusader UHF ARC-27A", "", "" } } },
 
                 };
 
@@ -272,6 +274,7 @@ namespace VAICOM
                     {"C-130J-30" ,  new radioslotlist() { Slot_map = { "Intercom", "AN/ARC-164 UHF1", "AN/ARC-164 UHF2", "AN/ARC-222 VHF1", "AN/ARC-222 VHF2", "AN/ARC-190  HF1", "AN/ARC-190 HF2", "AN/ARC-210 SAT", "PVT" } } },
                     {"F-100D" ,     new radioslotlist() { Slot_map = { "AN/ARC-34", "", ""} } },
                     {"F-22A" ,      new radioslotlist() { Slot_map = { "AN/ARC-210 G5 V/UHF", "AN/ARC-210 V/UHF G5", "VHF FM" } } }, //Pene WIP
+                    {"F-8E-Crusader" , new radioslotlist() { Slot_map = { "AN/ARC-27A", "", "" } } },
                 };
             }
 

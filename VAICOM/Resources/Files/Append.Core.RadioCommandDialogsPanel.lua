@@ -590,6 +590,8 @@ function getSelectedRadio(dcsId)
 		end
 	elseif dcsId == "F-100D" then
 		selectedRadio = findRadioDisplayName("UHF Radio AN/ARC-34", "Radio AN/ARC-34", "AN/ARC-34") or selectedRadio
+	elseif dcsId == "F-8E-Crusader" then
+		selectedRadio = findRadioDisplayName("Crusader UHF ARC-27A", "AN/ARC-27A", "ARC-27A") or selectedRadio
 	end
 	return selectedRadio
 end
